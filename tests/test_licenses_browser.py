@@ -21,7 +21,7 @@ def test_license_ui(tmp_path):
             browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
             page=browser.new_page();errors=[]
             page.on('pageerror',lambda e:errors.append(str(e)));page.on('dialog',lambda d:d.accept())
-            page.goto(base+'/admin');page.get_by_role('link',name='제품 키·이력 관리',exact=True).click()
+            page.goto(base+'/ducttape/admin');page.get_by_role('link',name='제품 키·이력 관리',exact=True).click()
             expect(page.locator('#content')).to_be_visible()
             for n in range(3):
                 page.locator('#label').fill('good-'+str(n));page.locator('#product-key').fill('ABCDE-FGHIJ-KLMNO-PQRST-UVWXY')

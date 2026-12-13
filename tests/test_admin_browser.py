@@ -30,7 +30,7 @@ def test_admin_browser_acceptance():
       with sync_playwright() as p:
        browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
        page=browser.new_page(viewport={'width':1440,'height':1000});errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
-       page.goto(f'http://127.0.0.1:{port}/admin');expect(page.locator('#admin-content')).to_be_visible()
+       page.goto(f'http://127.0.0.1:{port}/ducttape/admin');expect(page.locator('#admin-content')).to_be_visible()
        expect(page.locator('#empty')).to_be_visible();expect(page.locator('#start')).to_be_disabled()
        expect(page.locator('#legacy-reports')).to_be_visible();assert not page.locator('#legacy-reports').evaluate('(e)=>e.open')
        page.screenshot(path='/tmp/duct-admin-empty.png',full_page=True)

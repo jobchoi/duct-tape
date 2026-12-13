@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from typing import Literal
+from Server.controllers.paths import BASE, keep_old_address
 from Server.models.managed_applications import AppDefinition
 
 
@@ -42,16 +43,21 @@ class AppResult(BaseModel):
 def router(store, catalogue, admin, client, agent, root, features=None):
     routes=APIRouter()
 
-    @routes.get('/admin/apps')
-    @routes.get('/client/apps')
+    keep_old_address(routes, '/admin/apps')
+    keep_old_address(routes, '/client/apps')
+
+    @routes.get(BASE + '/admin/apps')
+    @routes.get(BASE + '/client/apps')
     def page():
         return FileResponse(root/'Server/views/applications.html')
 
     @routes.get('/applications.js')
+    @routes.get(BASE + '/applications.js')
     def javascript():
         return FileResponse(root/'Server/views/applications.js',media_type='text/javascript')
 
     @routes.get('/applications.css')
+    @routes.get(BASE + '/applications.css')
     def stylesheet():
         return FileResponse(root/'Server/views/applications.css',media_type='text/css')
 

@@ -19,7 +19,7 @@ def browser(role='admin', session=True, key='', mode='secure'):
     const elements={};
     for (const id of ['access','access-fields','access-token','disconnect','devices','summary','empty','unmanaged','selected','request','start','result','notice','resolve','revoke','client-state','onboarding','auth-status','login-button','admin-content','media-status','start-reason','legacy-reports','legacy-count','metric-online','metric-pending','metric-media','deploy-readiness','package-info','progress-panel','progress-state','progress-meta','progress-caption','progress-bar','progress-warning','progress-events']) elements[id]=new Element();
     const document={body:{dataset:{role:ROLE}},getElementById:id=>elements[id],createElement:()=>new Element()};
-    const location={hash:KEY ? (MODE==='development'?'#device=':'#key=')+KEY:'',pathname:ROLE==='admin'?'/admin':'/client'};
+    const location={hash:KEY ? (MODE==='development'?'#device=':'#key=')+KEY:'',pathname:ROLE==='admin'?'/ducttape/admin':'/ducttape/client'};
     const history={replaceState(){location.hash='';}};
     const sessionStorage={values:{},getItem(name){return this.values[name] || null;},setItem(name,value){this.values[name]=value;},removeItem(name){delete this.values[name];}};
     class URLSearchParams {constructor(value){this.value=value;} get(name){return this.value.startsWith(name+'=')?this.value.slice(name.length+1):null;}}

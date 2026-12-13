@@ -38,7 +38,7 @@ def test_serial_qr_download_and_feature_switches(tmp_path):
                 browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
                 page=browser.new_page();errors=[]
                 page.on('pageerror',lambda error:errors.append(str(error)))
-                page.goto(url+'/admin')
+                page.goto(url+'/ducttape/admin')
                 expect(page.get_by_role('link',name='QR 만들기')).to_be_visible()
                 page.get_by_role('link',name='QR 만들기').click()
                 expect(page.locator('#qr-value')).to_have_value('00001234')

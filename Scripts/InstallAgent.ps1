@@ -84,7 +84,7 @@ try {
     $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
     Register-ScheduledTask -Force -TaskName 'DuctTapeAgent' -Action $action -Trigger $trigger -Principal $principal -Settings $settings | Out-Null
     $fragment = if ($registered.auth_mode -eq 'development') { 'device='+$id } else { 'key='+$registered.client_token }
-    $url = $monitor.ServerUrl.TrimEnd('/')+'/client#'+$fragment
+    $url = $monitor.ServerUrl.TrimEnd('/')+'/ducttape/client#'+$fragment
     $desktop = [Environment]::GetFolderPath('CommonDesktopDirectory')
     "[InternetShortcut]`r`nURL=$url" | Set-Content (Join-Path $desktop 'duct-tape 작업.url') -Encoding ASCII
     Start-ScheduledTask -TaskName 'DuctTapeAgent'

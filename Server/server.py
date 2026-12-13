@@ -24,6 +24,7 @@ from Server.models.deployment_media import DeploymentMedia
 from Server.models.managed_applications import ManagedApplications
 from Server.models.features import Features
 from Server.controllers.agent_jobs import router as agent_router
+from Server.controllers.paths import BASE
 from Server.controllers.monitoring import router as monitoring_router
 from Server.models.monitoring import Report
 from Server.controllers.artifacts import router as artifact_router
@@ -150,10 +151,12 @@ def create_app(db_path=None, report_token=None, read_token=None, schools=None, r
     app.mount("/files", StaticFiles(directory=ROOT.parent / "downloads"), name="files")
 
     @app.get('/dashboard.js')
+    @app.get(BASE + '/dashboard.js')
     def javascript():
         return FileResponse(ROOT / 'static' / 'dashboard.js', media_type='text/javascript')
 
     @app.get('/dashboard.css')
+    @app.get(BASE + '/dashboard.css')
     def stylesheet():
         return FileResponse(ROOT / 'static' / 'dashboard.css', media_type='text/css')
 
