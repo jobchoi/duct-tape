@@ -4,6 +4,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Literal
 from uuid import UUID
+from Server.controllers.paths import BASE, keep_old_address
 from Server.models.license_history import KEYS
 
 class NewKey(BaseModel):
@@ -25,11 +26,14 @@ def router(vault, admin, agent, store, root):
         if request.headers.get('X-Duct-Tape-Request') != '1':
             raise HTTPException(403, 'Same-origin request required')
 
-    @routes.get('/admin/licenses')
+    keep_old_address(routes, '/admin/licenses')
+
+    @routes.get(BASE + '/admin/licenses')
     def page():
         return FileResponse(root/'Server/views/licenses.html')
 
     @routes.get('/licenses.js')
+    @routes.get(BASE + '/licenses.js')
     def script():
         return FileResponse(root/'Server/views/licenses.js', media_type='text/javascript')
 

@@ -32,7 +32,7 @@ def request(action='report-test', **extra):
 
 def test_pages_and_privilege_separation(api):
     c, _ = api
-    assert c.get('/', follow_redirects=False).headers['location'] == '/client'
+    assert c.get('/', follow_redirects=False).headers['location'] == '/ducttape/client'
     assert '이 PC 환경 셋업' in c.get('/client').text
     assert '연결된 PC' in c.get('/admin').text
     for token in (READ, WRITE, 'wrong'):

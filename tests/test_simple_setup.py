@@ -65,7 +65,7 @@ def test_legacy_agents_keep_approval_during_migration(tmp_path):
 def test_pages_have_separate_basic_flows_and_no_code_login(client):
     admin=client.get('/admin').text
     user=client.get('/client').text
-    assert 'href="/client"' not in admin and 'href="/admin"' not in user
+    assert 'href="/ducttape/client"' not in admin and 'href="/ducttape/admin"' not in user
     assert 'id="enroll"' not in admin
     assert 'id="access-token"' not in user
     assert '환경 셋업 시작' in user

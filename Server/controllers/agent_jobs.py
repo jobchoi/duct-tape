@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, Query
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.security import HTTPBearer
 from starlette.background import BackgroundTask
+from Server.controllers.paths import BASE, keep_old_address
 from Server.models.agent_jobs import Enrollment, JobRequest, AdminJobRequest, JobUpdate, AdminLogin, JoinRequest, AgentHeartbeat
 from Server.models.admin_sessions import COOKIE, HEADER
 from Server.models.job_progress import ProgressBatch
@@ -227,18 +228,23 @@ def router(store, admin_token, sessions, policy, root, media):
 
     views = Path(__file__).resolve().parents[1] / 'views'
     @routes.get('/')
+    @routes.get(BASE)
     def home():
-        return RedirectResponse('/client', status_code=307)
+        return RedirectResponse(BASE + '/client', status_code=307)
 
-    @routes.get('/client')
+    keep_old_address(routes, '/client')
+    keep_old_address(routes, '/admin')
+
+    @routes.get(BASE + '/client')
     def client_page():
         return FileResponse(views / 'client.html')
 
-    @routes.get('/admin')
+    @routes.get(BASE + '/admin')
     def admin_page():
         return FileResponse(views / 'admin.html')
 
     @routes.get('/portal.js')
+    @routes.get(BASE + '/portal.js')
     def javascript():
         return FileResponse(views / 'portal.js', media_type='text/javascript')
 
