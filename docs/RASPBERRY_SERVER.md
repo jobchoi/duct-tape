@@ -18,7 +18,7 @@ Windows PC (Tailscale + 에이전트)
 
 1. 파이에 64비트 Raspberry Pi OS와 Python 3.11 이상을 준비한다.
 2. 저장소 코드와 Git 제외된 실제 키·설치 원본을 구분해 옮긴다. 실제 키/원본을 GitHub에 올리지 않는다.
-3. 파이에서 가상환경을 새로 만들고 Server/requirements.txt를 설치한다.
+3. 파이에서 가상환경을 새로 만들고 server/Server/requirements.txt를 설치한다.
 4. `.env`의 운영 인증·DB 경로와 배포 원본 루트를 설정한다. 기존 등록을 이전할 때 서버를 중지한 일관된 SQLite 백업과 기존 인증 정보를 함께 관리한다.
 5. FastAPI를 127.0.0.1:8000으로 실행하고 파이에 Tailscale을 설치·연결한다.
 6. `sudo tailscale serve --bg http://127.0.0.1:8000`으로 HTTPS 주소를 만든다.

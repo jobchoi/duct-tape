@@ -6,7 +6,7 @@ from zipfile import ZipFile
 
 import pytest
 from fastapi.testclient import TestClient
-from Server.server import create_app
+from server.Server.server import create_app
 
 PAGES = ['/client', '/admin', '/client/apps', '/admin/apps', '/admin/tools', '/admin/tools/qr', '/admin/licenses']
 

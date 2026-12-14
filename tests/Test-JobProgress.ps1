@@ -1,5 +1,5 @@
 $ErrorActionPreference='Stop'
-$repo=Split-Path $PSScriptRoot -Parent
+$repo=Join-Path (Split-Path $PSScriptRoot -Parent) 'client'
 $temp=Join-Path ([IO.Path]::GetTempPath()) ('duct-progress-'+[guid]::NewGuid().ToString('N'))
 try {
     New-Item -ItemType Directory (Join-Path $temp 'Scripts') -Force | Out-Null

@@ -1,5 +1,5 @@
 ﻿$ErrorActionPreference = 'Stop'
-. (Join-Path (Split-Path $PSScriptRoot -Parent) 'Scripts/ClientSetup.ps1')
+. (Join-Path (Join-Path (Split-Path $PSScriptRoot -Parent) 'client') 'Scripts/ClientSetup.ps1')
 $token = 'test-report-' + ('x' * 40)
 $config = New-ClientMonitoringConfig -ServerUrl 'https://school.example/' -ReportToken $token -Grade 2
 if ($config.ServerUrl -ne 'https://school.example' -or $config.Contains('SchoolCode') -or $config.AllowHttp -or -not $config.Enabled) { throw 'Default config mismatch' }

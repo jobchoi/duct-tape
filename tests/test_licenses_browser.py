@@ -10,7 +10,7 @@ def test_license_ui(tmp_path):
         sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
     base=f'http://127.0.0.1:{port}'
     env=os.environ|{'DUCT_AUTH_MODE':'development','DUCT_DB_PATH':str(tmp_path/'db'),'DUCT_MEDIA_ROOT':str(tmp_path/'media')}
-    server=subprocess.Popen([sys.executable,'-m','uvicorn','Server.server:app','--host','127.0.0.1','--port',str(port)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    server=subprocess.Popen([sys.executable,'-m','uvicorn','server.Server.server:app','--host','127.0.0.1','--port',str(port)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
         for _ in range(100):
             try:

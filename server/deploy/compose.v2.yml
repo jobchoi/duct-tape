@@ -1,31 +1,29 @@
-# Reference template: ~/web-server/duct-tape/compose.yaml.
-# Paths are relative to that project directory; code lives in repo/.
-# Existing production compose.yaml is the single operational source; do not overwrite it blindly.
-name: duct-tape
+# Copy to the parent directory as compose.duct-tape-v2.yml.
+# Requires a separate develop checkout (after v2 integration) at ./duct-tape-v2 and its private .env.
 services:
-  duct-tape:
+  duct-tape-v2:
     build:
-      context: ./repo
-    ports:
-      - "127.0.0.1:8000:8000"
+      context: ./duct-tape-v2
+      dockerfile: server/Dockerfile
     env_file:
-      - ./repo/.env
+      - ./duct-tape-v2/.env
     environment:
       DUCT_AUTH_MODE: secure
       DUCT_DB_PATH: /data/monitoring.sqlite3
       DUCT_MEDIA_ROOT: /media
       TMPDIR: /work
+    ports:
+      - "127.0.0.1:8001:8000"
     volumes:
-      - ./data/db:/data
-      - ./data/media:/media:ro
-      - ./data/temp:/work
-      - ./data/uploads:/app/uploads
+      - ./duct-v2-data:/data
+      - ./deployment-v2:/media:ro
+      - ./duct-v2-temp:/work
+      - ./duct-v2-uploads:/app/uploads
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/config', timeout=3).close()"]
       interval: 30s
       timeout: 5s
-      start_period: 20s
       retries: 3
     logging:
       driver: json-file

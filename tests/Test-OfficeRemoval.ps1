@@ -1,5 +1,5 @@
 ﻿$ErrorActionPreference = 'Stop'
-$root = Split-Path $PSScriptRoot -Parent
+$root = Join-Path (Split-Path $PSScriptRoot -Parent) 'client'
 $temp = Join-Path ([IO.Path]::GetTempPath()) ('duct-office-removal-' + [guid]::NewGuid().ToString('N'))
 try {
     foreach ($folder in @('Modules','Scripts','Office')) { New-Item -ItemType Directory (Join-Path $temp $folder) -Force | Out-Null }

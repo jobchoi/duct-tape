@@ -4,8 +4,8 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Literal
 from uuid import UUID
-from Server.controllers.paths import BASE, keep_old_address
-from Server.models.license_history import KEYS
+from server.Server.controllers.paths import BASE, keep_old_address
+from server.Server.models.license_history import KEYS
 
 class NewKey(BaseModel):
     model_config = ConfigDict(extra='forbid')

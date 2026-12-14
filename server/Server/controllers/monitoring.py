@@ -3,8 +3,8 @@ from contextlib import closing
 from datetime import datetime, timezone
 import json
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
-from Server.models.monitoring import Report
-from Server.outbox import enqueue
+from server.Server.models.monitoring import Report
+from server.Server.outbox import enqueue
 
 def router(queue, connect, registry, require_writer, require_reader, reporting_device):
     routes = APIRouter()

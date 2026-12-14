@@ -1,11 +1,13 @@
-# Copy to the parent directory as compose.duct-tape-v2.yml.
-# Requires a separate develop checkout (after v2 integration) at ./duct-tape-v2 and its private .env.
+# Copy once to /home/jobchoi/web-server/duct-tape-v2/compose.yaml.
+# Keep that operating file as the single source of truth; do not overwrite it on updates.
+name: duct-tape-v2
 services:
   duct-tape-v2:
     build:
-      context: ./duct-tape-v2
+      context: ./repo
+      dockerfile: server/Dockerfile
     env_file:
-      - ./duct-tape-v2/.env
+      - ./.env
     environment:
       DUCT_AUTH_MODE: secure
       DUCT_DB_PATH: /data/monitoring.sqlite3
@@ -14,15 +16,17 @@ services:
     ports:
       - "127.0.0.1:8001:8000"
     volumes:
-      - ./duct-v2-data:/data
-      - ./deployment-v2:/media:ro
-      - ./duct-v2-temp:/work
-      - ./duct-v2-uploads:/app/uploads
+      - ./data/db:/data
+      # Shared source is read-only; no production DB, credentials or uploads are mounted.
+      - ../duct-tape/data/media:/media:ro
+      - ./data/temp:/work
+      - ./data/uploads:/app/uploads
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/config', timeout=3).close()"]
-      interval: 30s
+      interval: 15s
       timeout: 5s
+      start_period: 15s
       retries: 3
     logging:
       driver: json-file

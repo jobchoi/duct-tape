@@ -3,8 +3,8 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 from starlette.requests import Request
-from Server.server import create_app
-from Server.models.admin_sessions import AdminSessions, COOKIE
+from server.Server.server import create_app
+from server.Server.models.admin_sessions import AdminSessions, COOKIE
 
 ADMIN = 'admin-' + 'a'*40
 READ = 'read-' + 'r'*40

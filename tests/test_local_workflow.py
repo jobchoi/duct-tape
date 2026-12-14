@@ -4,8 +4,8 @@ from zipfile import ZipFile
 from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
-from Server.server import create_app
-from Server.models.agent_package import FILES
+from server.Server.server import create_app
+from server.Server.models.agent_package import FILES
 
 H={'X-Duct-Tape-Request':'1'}
 

@@ -8,9 +8,9 @@
 
 MVC 구성:
 
-- Model: Server/models/license_history.py — 제품 키 암호화, 변경·정상 확인·복구·작업 전달 이력.
-- Controller: Server/controllers/licenses.py — 기존 관리자 세션/역할 검증, 고정 프로그램 ID, 형식 검증, 인증된 에이전트 동기화.
-- View: Server/views/licenses.html 및 licenses.js — 마스킹된 목록, 버전/메모, 저장·적용·정상 확인·문제 표시·복구.
+- Model: server/Server/models/license_history.py — 제품 키 암호화, 변경·정상 확인·복구·작업 전달 이력.
+- Controller: server/Server/controllers/licenses.py — 기존 관리자 세션/역할 검증, 고정 프로그램 ID, 형식 검증, 인증된 에이전트 동기화.
+- View: server/Server/views/licenses.html 및 licenses.js — 마스킹된 목록, 버전/메모, 저장·적용·정상 확인·문제 표시·복구.
 - 기존 DeploymentMedia는 관리 키가 있으면 ZIP의 키 파일 내용만 DB 값으로 구성한다. 원본 media 디렉터리와 기존 키 파일은 변경하지 않는다.
 - 최신 PrepareAgentMedia/LicenseKeys는 원본 캐시가 있어도 매 셋업 시작 때 키만 동기화한다. 작업 중인 키 변경은 서버에서 차단한다.
 

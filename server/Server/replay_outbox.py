@@ -1,11 +1,11 @@
-"""Run from repository root: python -m Server.replay_outbox [--retry-failed]."""
+"""Run from repository root: python -m server.Server.replay_outbox [--retry-failed]."""
 import argparse
 import json
 import os
 from pathlib import Path
 
-from Server.gas_relay import GasRelay, load_schools
-from Server.outbox import Outbox
+from server.Server.gas_relay import GasRelay, load_schools
+from server.Server.outbox import Outbox
 
 
 def main():

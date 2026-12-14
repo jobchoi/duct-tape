@@ -1,5 +1,5 @@
 ﻿$ErrorActionPreference = 'Stop'
-$root = Split-Path $PSScriptRoot -Parent
+$root = Join-Path (Split-Path $PSScriptRoot -Parent) 'client'
 . (Join-Path $root 'Scripts/diagnostics/Collect-ClientDiagnostics.ps1')
 $fixture = Join-Path ([IO.Path]::GetTempPath()) ('duct-diagnostics-test-'+[guid]::NewGuid().ToString('N'))
 $oldTemp=$env:TEMP;$oldWindows=$env:windir

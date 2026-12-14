@@ -1,5 +1,5 @@
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path $PSScriptRoot -Parent) 'Scripts/AgentRegistration.ps1')
+. (Join-Path (Join-Path (Split-Path $PSScriptRoot -Parent) 'client') 'Scripts/AgentRegistration.ps1')
 $script:Mode='missing';$script:Calls=@()
 function Invoke-RestMethod {
     param($Uri,$Headers,$Method,$Body,$ContentType,$TimeoutSec,$MaximumRedirection)
@@ -33,6 +33,6 @@ $script:Calls=@();$stored.ServerUrl='https://old-server.example'
 $null=Get-AgentRegistration @arguments
 if ($script:Calls.Count -ne 1 -or -not $script:Calls[0].EndsWith('/join')) {throw 'Old credentials sent to new origin'}
 $tokens=$null;$errors=$null
-$null=[Management.Automation.Language.Parser]::ParseFile((Join-Path (Split-Path $PSScriptRoot -Parent) 'Scripts/InstallAgent.ps1'),[ref]$tokens,[ref]$errors)
+$null=[Management.Automation.Language.Parser]::ParseFile((Join-Path (Join-Path (Split-Path $PSScriptRoot -Parent) 'client') 'Scripts/InstallAgent.ps1'),[ref]$tokens,[ref]$errors)
 if ($errors.Count) {throw 'Installer syntax invalid'}
 Write-Host 'PASS: missing registry rejoin, valid credential reconnect, active/offline guard, origin isolation and installer syntax'

@@ -3,10 +3,10 @@ from pathlib import Path
 from zipfile import ZipFile
 import pytest
 from fastapi.testclient import TestClient
-from Server.server import create_app
-from Server.models.agent_jobs import JobStore
-from Server.models.license_history import LicenseHistory
-from Server.models.deployment_media import DeploymentMedia
+from server.Server.server import create_app
+from server.Server.models.agent_jobs import JobStore
+from server.Server.models.license_history import LicenseHistory
+from server.Server.models.deployment_media import DeploymentMedia
 from tests.test_managed_applications import ADMIN, W, R, auth, register
 
 HEAD={**auth(ADMIN),'X-Duct-Tape-Request':'1'}

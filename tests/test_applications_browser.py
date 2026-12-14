@@ -15,12 +15,12 @@ from tests.test_managed_applications import package
 def test_app_registration_publish_client_selection_and_results(tmp_path):
     import httpx
     from playwright.sync_api import sync_playwright, expect
-    from Server.models.agent_jobs import JobStore
+    from server.Server.models.agent_jobs import JobStore
     with socket.socket() as sock:
         sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
     url=f'http://127.0.0.1:{port}';db=tmp_path/'test.sqlite3'
     env=os.environ|{'DUCT_AUTH_MODE':'development','DUCT_DB_PATH':str(db),'DUCT_MEDIA_ROOT':str(tmp_path/'media')}
-    server=subprocess.Popen([sys.executable,'-m','uvicorn','Server.server:app','--host','127.0.0.1','--port',str(port)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    server=subprocess.Popen([sys.executable,'-m','uvicorn','server.Server.server:app','--host','127.0.0.1','--port',str(port)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
         with httpx.Client(base_url=url,trust_env=False,timeout=10) as client:
             for _ in range(100):

@@ -22,7 +22,7 @@ def test_powershell_measures_real_http_bytes_and_does_not_follow_redirect(tmp_pa
     server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
     thread=Thread(target=server.serve_forever,daemon=True);thread.start()
     scripts=tmp_path/'Scripts';scripts.mkdir()
-    source=Path(__file__).resolve().parents[1]/'Scripts/JobProgress.ps1'
+    source=Path(__file__).resolve().parents[1]/'client/Scripts/JobProgress.ps1'
     shutil.copyfile(source,scripts/'JobProgress.ps1')
     harness=scripts/'download.ps1'
     harness.write_text("param($Uri,$OutFile)\n. (Join-Path $PSScriptRoot 'JobProgress.ps1')\n$env:DUCT_JOB_ID='11111111-2222-3333-4444-555555555555'\nReceive-AgentMedia -Uri $Uri -Headers @{Authorization='Bearer test-fixture'} -OutFile $OutFile\n")

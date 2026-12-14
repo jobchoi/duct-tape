@@ -1,28 +1,29 @@
 #!/usr/bin/env bash
 # 통합 제어기: start(백그라운드) | run [인자...](포그라운드) | stop | restart | status | logs | rotate
-BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SERVER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BASE_DIR="$(cd "$SERVER_DIR/.." && pwd)"
 REAL_BASE_DIR="$(cd "$BASE_DIR" && pwd -P)"
 if [ "${1:-}" = "docker" ] || [ "${1:-}" = "docker-v2" ]; then
     export DUCT_DOCKER_PROFILE=v1
     [ "$1" = docker-v2 ] && export DUCT_DOCKER_PROFILE=v2
     shift
-    exec bash "$BASE_DIR/scripts/manage_docker.sh" "$@"
+    exec bash "$SERVER_DIR/scripts/manage_docker.sh" "$@"
 fi
 cd "$BASE_DIR" || exit 1
 
 # 환경설정 및 보안키 로드
 set -a
-[ -f "$BASE_DIR/config/app.conf" ] && source "$BASE_DIR/config/app.conf"
+[ -f "$BASE_DIR/client/Config/app.conf" ] && source "$BASE_DIR/client/Config/app.conf"
 [ -f "$BASE_DIR/.env" ] && source "$BASE_DIR/.env"
 set +a
-if [ -f "$BASE_DIR/scripts/load_secrets.sh" ]; then
+if [ -f "$SERVER_DIR/scripts/load_secrets.sh" ]; then
     # shellcheck disable=SC1091
-    source "$BASE_DIR/scripts/load_secrets.sh" || exit 1
-elif [ -f "$BASE_DIR/config/secrets.env" ]; then
+    source "$SERVER_DIR/scripts/load_secrets.sh" || exit 1
+elif [ -f "$BASE_DIR/client/Config/secrets.env" ]; then
     set -a
     # shellcheck disable=SC1091
-    [ -f "$BASE_DIR/config/app.conf" ] && source "$BASE_DIR/config/app.conf"
-    source "$BASE_DIR/config/secrets.env"
+    [ -f "$BASE_DIR/client/Config/app.conf" ] && source "$BASE_DIR/client/Config/app.conf"
+    source "$BASE_DIR/client/Config/secrets.env"
     set +a
 fi
 
@@ -96,8 +97,8 @@ rotate_log() {
 
 start_server_process() {
     source "$BASE_DIR/.venv/bin/activate"
-    if [ -f "$BASE_DIR/Server/server.py" ]; then
-        exec python3 -m uvicorn Server.server:app --host "$SERVER_HOST" --port "$SERVER_PORT" "$@"
+    if [ -f "$SERVER_DIR/Server/server.py" ]; then
+        exec python3 -m uvicorn server.Server.server:app --host "$SERVER_HOST" --port "$SERVER_PORT" "$@"
     elif [ -f "$BASE_DIR/main.py" ]; then
         exec python3 -m uvicorn main:app --host "$SERVER_HOST" --port "$SERVER_PORT" "$@"
     else
@@ -120,10 +121,10 @@ do_start() {
 
     rotate_log
     
-    if [ -f "$BASE_DIR/scripts/run_service.sh" ]; then
-        nohup "$BASE_DIR/scripts/run_service.sh" >> "$LOG_FILE" 2>&1 &
+    if [ -f "$SERVER_DIR/scripts/run_service.sh" ]; then
+        nohup "$SERVER_DIR/scripts/run_service.sh" >> "$LOG_FILE" 2>&1 &
     else
-        nohup bash -c "source '$BASE_DIR/.venv/bin/activate' && exec python3 -m uvicorn Server.server:app --host '$SERVER_HOST' --port '$SERVER_PORT'" >> "$LOG_FILE" 2>&1 &
+        nohup bash -c "source '$BASE_DIR/.venv/bin/activate' && exec python3 -m uvicorn server.Server.server:app --host '$SERVER_HOST' --port '$SERVER_PORT'" >> "$LOG_FILE" 2>&1 &
     fi
     echo $! > "$PID_FILE"
 
@@ -171,17 +172,17 @@ do_status() {
 }
 
 case "${1:-}" in
-    deploy-check) python3 "$BASE_DIR/scripts/deploy_check.py" ;;
+    deploy-check) python3 "$SERVER_DIR/scripts/deploy_check.py" ;;
     start)   do_start ;;
     run)
         shift
         clean_stale_pid
         if is_running; then
-            echo "${C_RED}❌ 백그라운드 서버가 이미 실행 중입니다. 먼저 ./manage.sh stop 하세요.${C_RESET}" >&2
+            echo "${C_RED}❌ 백그라운드 서버가 이미 실행 중입니다. 먼저 bash server/manage.sh stop 하세요.${C_RESET}" >&2
             exit 1
         fi
-        if [ -f "$BASE_DIR/scripts/run_service.sh" ]; then
-            exec "$BASE_DIR/scripts/run_service.sh" "$@"
+        if [ -f "$SERVER_DIR/scripts/run_service.sh" ]; then
+            exec "$SERVER_DIR/scripts/run_service.sh" "$@"
         else
             start_server_process "$@"
         fi
@@ -192,9 +193,9 @@ case "${1:-}" in
     logs)    touch "$LOG_FILE"; tail -n 50 -f "$LOG_FILE" ;;
     rotate)  rotate_log ;;
     *)
-        echo "사용법: ./manage.sh {start|run|stop|restart|status|logs|rotate|deploy-check}"
-        echo "Docker: ./manage.sh docker {start|stop|restart|status|logs|build|check}"
-        echo "V2 시험: ./manage.sh docker-v2 {start|stop|restart|status|logs|build|check}"
+        echo "사용법: bash server/manage.sh {start|run|stop|restart|status|logs|rotate|deploy-check}"
+        echo "Docker: bash server/manage.sh docker {start|stop|restart|status|logs|build|check}"
+        echo "V2 시험: bash server/manage.sh docker-v2 {start|stop|restart|status|logs|build|check}"
         exit 1
         ;;
 esac

@@ -3,8 +3,9 @@ from io import BytesIO
 import hashlib
 from datetime import datetime, timezone, timedelta
 from zipfile import ZipFile, ZIP_DEFLATED
-from Server.models.application_catalog import module_paths
+from server.Server.models.application_catalog import module_paths
 
+# Paths relative to client/ are also the paths inside the agent ZIP.
 FILES = (
     'CollectDiagnostics.bat', 'Scripts/diagnostics/Collect-ClientDiagnostics.ps1',
     'Scripts/RunApplicationJob.ps1', 'Scripts/ManagedApplications.ps1',

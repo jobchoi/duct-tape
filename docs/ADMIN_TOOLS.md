@@ -21,9 +21,9 @@ Windows 에이전트의 기존 BIOS 시리얼 보고를 재사용한다. 새로 
 
 서버 의존성에 순수 Python `qrcode==8.2`를 추가했다. Pillow·pandas·PDF·Windows 폰트 없이 QR 행렬을 만들고 브라우저 canvas에서 PNG를 생성한다. 라이브러리는 https://pypi.org/project/qrcode/8.2/ 를 참고했다.
 
-이미 별도 v2 Docker 환경을 구축한 경우 v2 소스 업데이트 후 해당 체크아웃에서 `./manage.sh docker-v2 build`로 이미지 재빌드, `./manage.sh docker-v2 check`로 확인한다. 실행 중 설치 작업이 있는지 먼저 확인한다. v1의 develop/main을 pull하는 것으로 이 개발 브랜치의 변경이 적용되지는 않는다. 새로운 v2 환경 생성은 기존 deploy/compose.v2.yml 안내를 따른다.
+이미 별도 v2 Docker 환경을 구축한 경우 v2 소스 업데이트 후 해당 체크아웃에서 `bash server/manage.sh docker-v2 build`로 이미지 재빌드, `bash server/manage.sh docker-v2 check`로 확인한다. 실행 중 설치 작업이 있는지 먼저 확인한다. v1의 develop/main을 pull하는 것으로 이 개발 브랜치의 변경이 적용되지는 않는다. 새로운 v2 환경 생성은 기존 server/deploy/compose.v2.yml 안내를 따른다.
 
-로컬 Python 서버는 기존 가상환경에서 `python -m pip install -r Server/requirements.txt`로 의존성을 갱신한다. OS Python에 강제 설치하지 않는다.
+로컬 Python 서버는 기존 가상환경에서 `python -m pip install -r server/Server/requirements.txt`로 의존성을 갱신한다. OS Python에 강제 설치하지 않는다.
 
 ## 구조·검증
 
@@ -33,4 +33,4 @@ Windows 에이전트의 기존 BIOS 시리얼 보고를 재사용한다. 새로 
 - API 테스트: 관리자/클라이언트 권한, QR 용량/공백/추가 필드, 토글 저장·재시작 보존, 비활성 API 차단, MDM 숨김 및 재활성.
 - 브라우저 테스트: 모의 PC 보고 → 시리얼 자동 입력 → PNG 다운로드 → 독립 디코더로 원문 일치, 한글·특수문자, 입력 변경 시 이전 이미지 제거, 토글 유지·모바일 폭 및 기존 앱 흐름.
 
-브라우저 테스트는 선택 실행이다. `python -m pip install -r Server/requirements-browser.txt`와 `python -m playwright install chromium`으로 테스트 환경을 준비한다. 테스트용 Pillow·zxing-cpp·Playwright는 서버 필수 의존성이 아니다. `DUCT_TEST_BROWSER=1 python -m pytest tests/test_admin_tools_browser.py`로 실행한다. 테스트 원문은 모의 데이터이며 실물 탭북·휴대폰 스캔·ARM64 Docker 빌드·인쇄 결과를 대체하지 않는다.
+브라우저 테스트는 선택 실행이다. `python -m pip install -r server/Server/requirements-browser.txt`와 `python -m playwright install chromium`으로 테스트 환경을 준비한다. 테스트용 Pillow·zxing-cpp·Playwright는 서버 필수 의존성이 아니다. `DUCT_TEST_BROWSER=1 python -m pytest tests/test_admin_tools_browser.py`로 실행한다. 테스트 원문은 모의 데이터이며 실물 탭북·휴대폰 스캔·ARM64 Docker 빌드·인쇄 결과를 대체하지 않는다.

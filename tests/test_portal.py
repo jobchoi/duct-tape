@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 import quickjs
 
-SOURCE=Path(__file__).resolve().parents[1]/'Server/views/portal.js'
+SOURCE=Path(__file__).resolve().parents[1]/'server/Server/views/portal.js'
 
 
 def browser(role='admin', session=True, key='', mode='secure'):
@@ -45,7 +45,7 @@ def browser(role='admin', session=True, key='', mode='secure'):
       return {ok:mode==='ok',status:mode==='unauthorized'?401:409,json:async()=>data};
     }
     '''.replace('ROLE',json.dumps(role)).replace('SESSION',json.dumps(session)).replace('KEY',json.dumps(key)).replace('MODE',json.dumps(mode)))
-    ctx.eval(SOURCE.read_text())
+    ctx.eval(SOURCE.read_text(encoding='utf-8'))
     settle(ctx)
     return ctx
 

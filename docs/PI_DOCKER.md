@@ -28,7 +28,7 @@ docker compose -p duct-tape -f compose.yaml restart duct-tape
 curl -f http://127.0.0.1:8000/api/config
 ```
 
-운영 Compose에는 현재 검증된 이미지가 고정되어 있다. 코드 업데이트 시 build만으로 실행 이미지가 바뀐다고 가정하지 말고 운영 정의의 이미지 정책을 확인한다. Git pull은 코드만 갱신하며 데이터·Compose를 자동 변경하지 않는다. `repo/manage.sh docker`는 과거 레이아웃을 전제로 할 수 있으므로 위의 명시적 Compose 명령을 사용한다.
+운영 Compose에는 현재 검증된 이미지가 고정되어 있다. 코드 업데이트 시 build만으로 실행 이미지가 바뀐다고 가정하지 말고 운영 정의의 이미지 정책을 확인한다. Git pull은 코드만 갱신하며 데이터·Compose를 자동 변경하지 않는다. `repo/server/manage.sh docker`는 과거 레이아웃을 전제로 할 수 있으므로 위의 명시적 Compose 명령을 사용한다.
 
 ## 과거 최초 구축 기록
 
@@ -46,7 +46,7 @@ Nginx의 html과 File Browser의 storage에는 앱 DB·.env·제품 키를 넣�
 ```text
 ~/my-server/
   docker-compose.yml          # 기존 Nginx/File Browser
-  compose.duct-tape.yml        # 저장소 deploy/compose.pi.yml을 복사
+  compose.duct-tape.yml        # 저장소 server/deploy/compose.pi.yml을 복사
   duct-tape/                  # 최신 코드, Dockerfile, .env
   duct-data/                  # SQLite 영속 보관
   duct-temp/                  # 배포 ZIP 임시 공간, SSD 권장
@@ -71,7 +71,7 @@ Dockerfile과 .dockerignore는 원본 매체·라이선스·.env·DB를 이미�
 
 ```bash
 cd ~/my-server
-cp duct-tape/deploy/compose.pi.yml compose.duct-tape.yml
+cp duct-tape/server/deploy/compose.pi.yml compose.duct-tape.yml
 mkdir -p duct-data duct-temp duct-uploads deployment/Office deployment/Hancom deployment/Config
 chmod 600 duct-tape/.env
 docker compose -f compose.duct-tape.yml config --quiet
@@ -99,16 +99,16 @@ tailscale serve status
 Pi에서 `cd ~/my-server/duct-tape` 후 아래 명령을 사용한다. 실행 직전에 실제 Docker/curl 명령을 출력한다. 저장소 위치를 기준으로 상위 compose.duct-tape.yml을 찾으므로 호출한 터미널 위치에 의존하지 않는다. 다른 위치의 Compose는 DUCT_COMPOSE_FILE 환경 변수에 절대 경로를 지정한다.
 
 ```bash
-./manage.sh docker start    # 서버 시작
-./manage.sh docker status   # duct-tape 컨테이너 상태
-./manage.sh docker logs     # 최근 80줄 + 실시간 로그, Ctrl+C로 조회 종료
-./manage.sh docker check    # localhost:8000 API 응답 확인
-./manage.sh docker stop     # 서버 중지
-./manage.sh docker restart  # 서버 재시작
-./manage.sh docker build    # 코드/환경 변경 후 재빌드·시작
+bash server/manage.sh docker start    # 서버 시작
+bash server/manage.sh docker status   # duct-tape 컨테이너 상태
+bash server/manage.sh docker logs     # 최근 80줄 + 실시간 로그, Ctrl+C로 조회 종료
+bash server/manage.sh docker check    # localhost:8000 API 응답 확인
+bash server/manage.sh docker stop     # 서버 중지
+bash server/manage.sh docker restart  # 서버 재시작
+bash server/manage.sh docker build    # 코드/환경 변경 후 재빌드·시작
 ```
 
-`./manage.sh start`는 기존 WSL/Python 서버 명령이다. Pi의 Docker 서버는 반드시 docker 하위 명령을 사용한다. 중지/재시작/재빌드는 실행 중 설치·다운로드가 없는 때 수행한다. Nginx/File Browser 중지나 볼륨 삭제는 수행하지 않는다. .env를 화면에 출력하거나 셸로 불러오지 않고 Docker Compose가 읽도록 한다. Funnel은 자동 활성화하지 않으며 재부팅 후 접속 문제는 tailscale funnel status로 별도 확인한다. start 성공은 컨테이너 실행 요청 성공이므로 status/check로 앱 준비도 확인한다.
+`bash server/manage.sh start`는 기존 WSL/Python 서버 명령이다. Pi의 Docker 서버는 반드시 docker 하위 명령을 사용한다. 중지/재시작/재빌드는 실행 중 설치·다운로드가 없는 때 수행한다. Nginx/File Browser 중지나 볼륨 삭제는 수행하지 않는다. .env를 화면에 출력하거나 셸로 불러오지 않고 Docker Compose가 읽도록 한다. Funnel은 자동 활성화하지 않으며 재부팅 후 접속 문제는 tailscale funnel status로 별도 확인한다. start 성공은 컨테이너 실행 요청 성공이므로 status/check로 앱 준비도 확인한다.
 
 업데이트는 설치 작업 종료 후 최신 코드를 반영하고 같은 Compose up -d --build를 실행한다. Git 제외 매체·환경·DB는 git pull로 전송되지 않는다. Docker DB 볼륨을 삭제하거나 down -v를 실행해 복구하려 하지 않는다.
 

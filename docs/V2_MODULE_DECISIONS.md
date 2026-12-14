@@ -9,7 +9,7 @@
 
 OS별 API·라이브러리를 이용할 수 있다. 서버 공통 로직과 OS 전용 어댑터를 분리한다. Windows 클라이언트의 BIOS 정보 등은 Windows 에이전트에서 수집하고 공통 형식으로 서버에 보고한다. Raspberry Pi의 Linux 서버가 Windows 전용 SDK를 직접 실행한다고 가정하지 않는다. Python 라이브러리나 PowerShell로 가능한 기능은 그대로 사용하고 네이티브 SDK가 필요한 기능만 어댑터로 감싼다. 실제 SDK 선정은 해당 기능 구현 시 공식 지원 OS·라이선스·ARM64 지원을 확인한다.
 
-현재 근거: Modules/01_GetInfo.ps1에서 Win32_BIOS.SerialNumber를 읽고 Scripts/ReportStatus.ps1에서 serial로 보고한다. 관리자 portal.js는 device_id로 보고를 연결해 시리얼을 표시한다.
+현재 근거: client/Modules/01_GetInfo.ps1에서 Win32_BIOS.SerialNumber를 읽고 client/Scripts/ReportStatus.ps1에서 serial로 보고한다. 관리자 portal.js는 device_id로 보고를 연결해 시리얼을 표시한다.
 
 ## 블록처럼 켜고 끄는 기능
 

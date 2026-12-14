@@ -2,8 +2,8 @@
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
-from Server.controllers.paths import BASE, keep_old_address
-from Server.models.qr import encode
+from server.Server.controllers.paths import BASE, keep_old_address
+from server.Server.models.qr import encode
 
 class Toggle(BaseModel):
     model_config = ConfigDict(extra='forbid')

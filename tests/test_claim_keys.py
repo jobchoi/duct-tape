@@ -2,9 +2,9 @@ from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
-from Server.models.deployment_media import REQUIRED
-from Server.models.license_history import LicenseHistory
-from Server.server import create_app
+from server.Server.models.deployment_media import REQUIRED
+from server.Server.models.license_history import LicenseHistory
+from server.Server.server import create_app
 
 ADMIN = 'admin-' + 'a' * 40
 WRITE = 'write-' + 'w' * 40
@@ -33,8 +33,8 @@ def test_key_warning_and_claim_rechecks(tmp_path):
 
 
 def test_valid_files_and_failed_active_key(tmp_path):
-    from Server.models.agent_jobs import JobStore
-    from Server.models.application_catalog import load
+    from server.Server.models.agent_jobs import JobStore
+    from server.Server.models.application_catalog import load
     root = tmp_path / 'media'
     store = JobStore(tmp_path / 'db'); store.initialize()
     device = str(uuid4()); store.join(device, 'PC'); store.approve(device)

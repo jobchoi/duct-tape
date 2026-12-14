@@ -3,8 +3,8 @@ from uuid import uuid4
 import sqlite3
 import pytest
 from fastapi.testclient import TestClient
-from Server.server import create_app
-from Server.models.agent_jobs import JobStore
+from server.Server.server import create_app
+from server.Server.models.agent_jobs import JobStore
 
 ADMIN='admin-'+ 'a'*40
 READ='read-'+ 'r'*40

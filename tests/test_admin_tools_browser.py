@@ -20,7 +20,7 @@ def test_serial_qr_download_and_feature_switches(tmp_path):
     url=f'http://127.0.0.1:{port}'
     env=os.environ|{'DUCT_AUTH_MODE':'development','DUCT_DB_PATH':str(tmp_path/'db'),
                     'DUCT_MEDIA_ROOT':str(tmp_path/'media'),'DUCT_REPORT_TOKEN':'w'*40,'DUCT_READ_TOKEN':'r'*40}
-    server=subprocess.Popen([sys.executable,'-m','uvicorn','Server.server:app','--host','127.0.0.1','--port',str(port)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    server=subprocess.Popen([sys.executable,'-m','uvicorn','server.Server.server:app','--host','127.0.0.1','--port',str(port)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
         with httpx.Client(base_url=url,trust_env=False) as client:
             for _ in range(100):

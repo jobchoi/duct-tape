@@ -4,13 +4,13 @@ from uuid import uuid4
 from zipfile import ZipFile
 
 from fastapi.testclient import TestClient
-from Server.server import create_app
-from Server.models.agent_package import package_version
-from Server.models.monitoring import Report
+from server.Server.server import create_app
+from server.Server.models.agent_package import package_version
+from server.Server.models.monitoring import Report
 
 ADMIN = 'admin-' + 'a' * 40
 HEADERS = {'Authorization': 'Bearer ' + ADMIN}
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1] / 'client'
 
 
 def test_readiness_versions_and_keys(tmp_path):
@@ -53,7 +53,7 @@ def test_old_monitoring_schema_remains_valid():
 
 
 def test_readiness_store_and_package(tmp_path):
-    from Server.models.agent_jobs import JobStore, AgentHeartbeat
+    from server.Server.models.agent_jobs import JobStore, AgentHeartbeat
     store = JobStore(tmp_path/'state.db')
     store.initialize()
     device = str(uuid4())
@@ -76,7 +76,7 @@ def test_readiness_store_and_package(tmp_path):
 
 
 def test_local_deploy_check_gate(monkeypatch, capsys):
-    from scripts import deploy_check
+    from server.scripts import deploy_check
     import io
     monkeypatch.setattr(deploy_check, 'urlopen', lambda *a, **k: io.BytesIO(b'{"ready": false, "reasons": ["queued"]}'))
     assert deploy_check.main() == 1
@@ -85,8 +85,8 @@ def test_local_deploy_check_gate(monkeypatch, capsys):
 
 
 def test_license_status_rules(tmp_path):
-    from Server.models.agent_jobs import JobStore
-    from Server.models.license_history import LicenseHistory
+    from server.Server.models.agent_jobs import JobStore
+    from server.Server.models.license_history import LicenseHistory
     store = JobStore(tmp_path/'state.db')
     store.initialize()
     licenses = LicenseHistory(store, tmp_path/'media')
@@ -102,9 +102,9 @@ def test_claim_checks_active_key_atomically(tmp_path):
     from contextlib import closing
     import sqlite3
     from threading import Event
-    from Server.models.agent_jobs import JobStore
-    from Server.models.license_history import LicenseHistory
-    from Server.models.application_catalog import load
+    from server.Server.models.agent_jobs import JobStore
+    from server.Server.models.license_history import LicenseHistory
+    from server.Server.models.application_catalog import load
 
     store = JobStore(tmp_path/'state.db'); store.initialize()
     device = str(uuid4()); store.join(device, 'PC'); store.approve(device)
@@ -133,9 +133,9 @@ def test_claim_checks_active_key_atomically(tmp_path):
 
 
 def test_media_file_key_fallback_and_failed_history(tmp_path):
-    from Server.models.agent_jobs import JobStore
-    from Server.models.license_history import LicenseHistory
-    from Server.models.application_catalog import load
+    from server.Server.models.agent_jobs import JobStore
+    from server.Server.models.license_history import LicenseHistory
+    from server.Server.models.application_catalog import load
     store = JobStore(tmp_path/'state.db'); store.initialize()
     root = tmp_path/'media'
     licenses = LicenseHistory(store, root)

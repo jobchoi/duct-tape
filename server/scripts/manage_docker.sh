@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Explicit Docker mode: do not source .env or start the local Python server.
 set -euo pipefail
-project_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+project_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 case "${DUCT_DOCKER_PROFILE:-v1}" in
     v1) profile_file=compose.duct-tape.yml; service=duct-tape; port=8000 ;;
     v2) profile_file=compose.duct-tape-v2.yml; service=duct-tape-v2; port=8001 ;;
@@ -11,7 +11,7 @@ compose_file="${DUCT_COMPOSE_FILE:-$(dirname "$project_dir")/$profile_file}"
 action="${1:-help}"
 case "$action" in
     help|-h|--help)
-        echo '사용법: ./manage.sh {docker|docker-v2} {start|stop|restart|status|logs|build|check}'
+        echo '사용법: bash server/manage.sh {docker|docker-v2} {start|stop|restart|status|logs|build|check}'
         echo 'start: 시작, stop: 중지, restart: 재시작, status: 상태, logs: 실시간 로그'
         echo 'build: 코드 변경 후 재빌드·시작, check: 로컬 API 확인'
         echo 'logs 종료는 Ctrl+C이며 서버는 계속 실행됩니다.'

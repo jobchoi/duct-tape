@@ -3,12 +3,12 @@ from contextlib import closing
 import json
 import random
 import sqlite3
-from Server.database import connect as connect_database
+from server.Server.database import connect as connect_database
 import threading
 import time
 from uuid import uuid4
 
-from Server.gas_relay import RelayError
+from server.Server.gas_relay import RelayError
 
 
 def initialize(database):

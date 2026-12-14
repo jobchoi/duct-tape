@@ -8,8 +8,8 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from typing import Literal
-from Server.controllers.paths import BASE, keep_old_address
-from Server.models.managed_applications import AppDefinition
+from server.Server.controllers.paths import BASE, keep_old_address
+from server.Server.models.managed_applications import AppDefinition
 
 
 class AppRef(BaseModel):

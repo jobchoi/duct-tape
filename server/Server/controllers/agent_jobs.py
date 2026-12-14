@@ -6,11 +6,11 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, Query
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.security import HTTPBearer
 from starlette.background import BackgroundTask
-from Server.controllers.paths import BASE, keep_old_address
-from Server.models.agent_jobs import Enrollment, JobRequest, AdminJobRequest, JobUpdate, AdminLogin, JoinRequest, AgentHeartbeat
-from Server.models.admin_sessions import HEADER
-from Server.models.job_progress import ProgressBatch
-from Server.models.agent_package import build as build_agent_package, package_version
+from server.Server.controllers.paths import BASE, keep_old_address
+from server.Server.models.agent_jobs import Enrollment, JobRequest, AdminJobRequest, JobUpdate, AdminLogin, JoinRequest, AgentHeartbeat
+from server.Server.models.admin_sessions import HEADER
+from server.Server.models.job_progress import ProgressBatch
+from server.Server.models.agent_package import build as build_agent_package, package_version
 from datetime import datetime, timezone
 
 
@@ -18,6 +18,8 @@ from datetime import datetime, timezone
 def router(store, admin_token, sessions, policy, root, media, applications=None, features=None):
     routes = APIRouter()
     bearer = HTTPBearer(auto_error=False)
+
+    client_root = root.parent / 'client'
 
     def token(credentials):
         if credentials is None:
@@ -117,11 +119,11 @@ def router(store, admin_token, sessions, policy, root, media, applications=None,
 
     @routes.get('/api/config')
     def configuration():
-        return {'auth_mode': policy.mode, 'agent_download': '/download/agent.zip', 'media': media.manifest(), 'key_reasons': key_reasons(), 'package_version': package_version(root), 'package_generated_at': datetime.now(timezone.utc).isoformat()}
+        return {'auth_mode': policy.mode, 'agent_download': '/download/agent.zip', 'media': media.manifest(), 'key_reasons': key_reasons(), 'package_version': package_version(client_root), 'package_generated_at': datetime.now(timezone.utc).isoformat()}
 
     @routes.get('/download/agent.zip')
     def download(request: Request):
-        package = build_agent_package(root, str(request.base_url).rstrip('/'))
+        package = build_agent_package(client_root, str(request.base_url).rstrip('/'))
         return Response(package, media_type='application/zip',
                         headers={'Content-Disposition': 'attachment; filename="duct-tape-agent.zip"'})
 
@@ -161,7 +163,7 @@ def router(store, admin_token, sessions, policy, root, media, applications=None,
 
     @routes.get('/api/admin/agents', dependencies=[Depends(admin)])
     def agents():
-        current = package_version(root)
+        current = package_version(client_root)
         return {'agents': [a | {'update_required': a['package_version'] != current} for a in store.agents()]}
 
     @routes.get('/api/admin/deploy-readiness', dependencies=[Depends(admin)])
@@ -270,13 +272,13 @@ def router(store, admin_token, sessions, policy, root, media, applications=None,
         return FileResponse(views / 'portal.js', media_type='text/javascript')
 
     if applications is not None:
-        from Server.controllers.applications import router as application_router
+        from server.Server.controllers.applications import router as application_router
         routes.include_router(application_router(store, applications, admin, client, agent, root, features))
     if features is not None:
-        from Server.controllers.tools import router as tools_router
+        from server.Server.controllers.tools import router as tools_router
         routes.include_router(tools_router(features, admin, root))
-    from Server.models.license_history import LicenseHistory
-    from Server.controllers.licenses import router as license_router
+    from server.Server.models.license_history import LicenseHistory
+    from server.Server.controllers.licenses import router as license_router
     media.licenses = LicenseHistory(store, media.root)
     routes.include_router(license_router(media.licenses, admin, agent, store, root))
     return routes

@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import secrets
 import sqlite3
-from Server.database import connect as connect_database
+from server.Server.database import connect as connect_database
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -15,23 +15,25 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 
 
-from Server.gas_relay import GasRelay, load_schools
-from Server.outbox import Outbox, initialize
-from Server.models.agent_jobs import JobStore
-from Server.models.admin_sessions import AdminSessions
-from Server.security import SecurityPolicy
-from Server.models.deployment_media import DeploymentMedia
-from Server.models.managed_applications import ManagedApplications
-from Server.models.features import Features
-from Server.controllers.agent_jobs import router as agent_router
-from Server.controllers.paths import BASE
-from Server.controllers.monitoring import router as monitoring_router
-from Server.models.monitoring import Report
-from Server.controllers.artifacts import router as artifact_router
+from server.Server.gas_relay import GasRelay, load_schools
+from server.Server.outbox import Outbox, initialize
+from server.Server.models.agent_jobs import JobStore
+from server.Server.models.admin_sessions import AdminSessions
+from server.Server.security import SecurityPolicy
+from server.Server.models.deployment_media import DeploymentMedia
+from server.Server.models.managed_applications import ManagedApplications
+from server.Server.models.features import Features
+from server.Server.controllers.agent_jobs import router as agent_router
+from server.Server.controllers.paths import BASE
+from server.Server.controllers.monitoring import router as monitoring_router
+from server.Server.models.monitoring import Report
+from server.Server.controllers.artifacts import router as artifact_router
 from fastapi.staticfiles import StaticFiles
 
 
 ROOT = Path(__file__).resolve().parent
+REPO = ROOT.parents[1]
+CLIENT = REPO / 'client'
 
 def create_app(db_path=None, report_token=None, read_token=None, schools=None, relay=None, admin_token=None, auth_mode=None, media_root=None):
     policy = SecurityPolicy(auth_mode or os.environ.get('DUCT_AUTH_MODE', 'secure'))
@@ -42,7 +44,7 @@ def create_app(db_path=None, report_token=None, read_token=None, schools=None, r
     administrator = admin_token if admin_token is not None else os.environ.get('DUCT_ADMIN_TOKEN', '')
     jobs = JobStore(database)
     sessions = AdminSessions(os.environ.get('DUCT_SESSION_COOKIE'))
-    media = DeploymentMedia(media_root or os.environ.get('DUCT_MEDIA_ROOT', ROOT.parent))
+    media = DeploymentMedia(media_root or os.environ.get('DUCT_MEDIA_ROOT', CLIENT))
     applications = ManagedApplications(jobs, media.root)
     features = Features(jobs)
     registry = load_schools() if schools is None else schools
@@ -146,9 +148,9 @@ def create_app(db_path=None, report_token=None, read_token=None, schools=None, r
 
     app.include_router(monitoring_router(queue, connect, registry, require_writer, require_reader, reporting_device))
     app.include_router(agent_router(jobs, administrator, sessions, policy, ROOT.parent, media, applications, features))
-    app.include_router(artifact_router(ROOT.parent / "uploads", administrator))
-    (ROOT.parent / "downloads").mkdir(exist_ok=True)
-    app.mount("/files", StaticFiles(directory=ROOT.parent / "downloads"), name="files")
+    app.include_router(artifact_router(REPO / "uploads", administrator))
+    (REPO / "downloads").mkdir(exist_ok=True)
+    app.mount("/files", StaticFiles(directory=REPO / "downloads"), name="files")
 
     @app.get('/dashboard.js')
     @app.get(BASE + '/dashboard.js')

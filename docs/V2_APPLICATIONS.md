@@ -58,9 +58,9 @@ ZIP에는 MSI/EXE/CAB/DLL 설치 원본만 허용한다. 업로드 상한 512 MB
 
 검증 결과: Python 관련 회귀 66개 통과/선택 환경 테스트 2개 제외, Docker 관리 명령 2개 통과, 실제 Chromium 기존 관리자/새 앱 흐름 2개 통과, Windows PowerShell 5.1 테스트 6종 통과. 실제 Argos 초안 패키징 및 MSI 읽기 전용 식별/버전 불일치 차단도 확인했다. 추가 최종 새 API/브라우저 검증에서 요청 처리 중 클릭 유실을 발견해 버튼 잠금과 백그라운드 조회 분리로 수정했다. JavaScript/Python/Bash 구문, Compose YAML 문법, git diff --check를 확인했다. Docker 이미지 빌드/ARM64/Pi 현장 설치는 이 작업에서 검증하지 않았다.
 
-v2는 별도 체크아웃/포트/DB로 시험한다. 예시 구성은 deploy/compose.v2.yml이며 상위 디렉터리에 compose.duct-tape-v2.yml로 복사한다. v1 Pi의 Compose·DB·Funnel을 변경하지 않는다. 같은 Windows PC의 에이전트는 서버 한 곳에만 등록하므로 전용 시험 PC를 사용한다.
+v2는 별도 체크아웃/포트/DB로 시험한다. 예시 구성은 server/deploy/compose.v2.yml이며 상위 디렉터리에 compose.duct-tape-v2.yml로 복사한다. v1 Pi의 Compose·DB·Funnel을 변경하지 않는다. 같은 Windows PC의 에이전트는 서버 한 곳에만 등록하므로 전용 시험 PC를 사용한다.
 
-예제는 상위에 별도 duct-tape-v2 체크아웃과 전용 .env, duct-v2-data/duct-v2-temp/duct-v2-uploads/deployment-v2 디렉터리가 필요하다. v2 관리 명령은 `./manage.sh docker-v2 start/status/logs/build/check`다. docker-v2는 전용 Compose·서비스·8001 포트만 사용한다. 기존 `docker` 명령은 v1을 가리키므로 혼용하지 않는다. v2도 클라이언트용 HTTPS 주소를 별도 준비해야 하며 예제는 loopback에만 노출한다. 브라우저 관리자 쿠키는 포트로 분리되지 않으므로 v1/v2를 같은 호스트의 다른 포트로 사용하면 재로그인이 필요할 수 있다.
+예제는 상위에 별도 duct-tape-v2 체크아웃과 전용 .env, duct-v2-data/duct-v2-temp/duct-v2-uploads/deployment-v2 디렉터리가 필요하다. v2 관리 명령은 `bash server/manage.sh docker-v2 start/status/logs/build/check`다. docker-v2는 전용 Compose·서비스·8001 포트만 사용한다. 기존 `docker` 명령은 v1을 가리키므로 혼용하지 않는다. v2도 클라이언트용 HTTPS 주소를 별도 준비해야 하며 예제는 loopback에만 노출한다. 브라우저 관리자 쿠키는 포트로 분리되지 않으므로 v1/v2를 같은 호스트의 다른 포트로 사용하면 재로그인이 필요할 수 있다.
 
 순서: 별도 v2 서버 기동 → 관리자 UI 접속 → 원본 초안 등록 → Windows 시험용 선행 구성요소/무인 MSI 검증 → 공개 → v2 에이전트 등록/승인 → 선택 설치 → 앱 설치 확인과 사용자 등록을 별도로 확인. 새 서버 주소를 넣은 공개 ZIP을 사용한다. v2 서버는 v1 클라이언트의 기존 API를 유지하지만 v2 에이전트를 v1 서버로 되돌릴 때는 v1 도구를 다시 설치해야 한다. v2 DB를 구형 서버와 공유하거나 미완료 v2 작업을 구형 서버에 전달하지 않는다.
 

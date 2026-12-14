@@ -20,7 +20,7 @@
 ## Phase 1 당시 UNC 경로 유실
 
 - 현장 이력: `$MyInvocation` 대신 `$PSScriptRoot`의 부모를 DeployRoot로 계산해 대응했습니다.
-- 현재 코드: Scripts/RunSetup.bat은 pushd를 사용하고 상태 파일은 `%TEMP%\Tapbook_State.json`에 둡니다. 03과 백업 스크립트에는 이전 경로 계산이 남아 있습니다.
+- 현재 코드: client/Scripts/RunSetup.bat은 pushd를 사용하고 상태 파일은 `%TEMP%\Tapbook_State.json`에 둡니다. 03과 백업 스크립트에는 이전 경로 계산이 남아 있습니다.
 - 대응: 관리자 실행 계정의 공유 접근 권한, Office setup.exe/XML 및 한컴 MSI의 위치를 확인합니다. 공백 포함 경로는 따옴표로 감싸며 HTTP 주소를 실행 경로로 전달하지 않습니다.
 - Phase 2 검증: 로컬·USB·UNC 및 공백/한글 폴더에서 같은 루트를 계산하는지 확인하고 호출부와 모듈의 상태 파일 경로를 일치시킵니다.
 
@@ -36,7 +36,7 @@
 
 현재 06은 구버전을 제거한 뒤 키 파일을 확인하므로 키 누락 시 기존 설치가 이미 제거되었을 수 있습니다. 실행 전에 Config/HancomKey.txt를 준비하고 예제 값을 실제 키로 바꿉니다. 사전 안전 종료 계약은 [아키텍처](ARCHITECTURE.md)에 있습니다.
 
-Phase 1에서 추적 중인 `Modules/backup_1_06_InstallHancom.ps1` 주석의 키 형식 문자열을 발견해 값만 제거했습니다. 실제 키 여부는 확인하지 않았습니다. Git 이력은 그대로이므로 기관 담당자가 유효성과 교체 필요성을 확인해야 합니다. 이력 재작성은 별도 승인 후 수행합니다. ignore는 과거 이력이나 이미 추적 중인 파일을 정리하지 않습니다.
+Phase 1에서 추적 중인 `client/Modules/backup_1_06_InstallHancom.ps1` 주석의 키 형식 문자열을 발견해 값만 제거했습니다. 실제 키 여부는 확인하지 않았습니다. Git 이력은 그대로이므로 기관 담당자가 유효성과 교체 필요성을 확인해야 합니다. 이력 재작성은 별도 승인 후 수행합니다. ignore는 과거 이력이나 이미 추적 중인 파일을 정리하지 않습니다.
 
 ## Phase 2 적용 내역 (위 기록을 대체하는 현재 동작)
 

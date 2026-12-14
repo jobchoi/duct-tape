@@ -4,11 +4,11 @@
 
 ## 공통 실행 계약
 
-Windows PowerShell 5.1을 목표로 합니다. 각 01~06 모듈은 필수 문자열 `-StateFile`을 받고 Scripts/Common.ps1을 dot-source합니다. Scripts/RunSetup.bat은 `%TEMP%\Tapbook_State.json`을 전달합니다. JSON 파일명은 고정 API가 아니며 단독 실행 시 원하는 경로를 지정할 수 있습니다. 성공은 종료 코드 0, 실패는 1입니다. Main은 05를 포함한 모든 단계의 실패를 확인합니다.
+Windows PowerShell 5.1을 목표로 합니다. 각 01~06 모듈은 필수 문자열 `-StateFile`을 받고 client/Scripts/Common.ps1을 dot-source합니다. client/Scripts/RunSetup.bat은 `%TEMP%\Tapbook_State.json`을 전달합니다. JSON 파일명은 고정 API가 아니며 단독 실행 시 원하는 경로를 지정할 수 있습니다. 성공은 종료 코드 0, 실패는 1입니다. Main은 05를 포함한 모든 단계의 실패를 확인합니다.
 
 배포 루트는 Common.ps1 자신의 `$PSScriptRoot` 부모입니다. 모듈의 짧은 bootstrap 경로 계산은 공통 파일을 찾기 위한 것이며 실제 배포 경로 변수는 Common에서만 정의합니다. `$MyInvocation` 경로 계산은 제거했습니다.
 
-## Scripts/Common.ps1
+## client/Scripts/Common.ps1
 
 | 함수 | 계약 |
 | --- | --- |
@@ -36,7 +36,7 @@ PowerShell 소스는 Windows PowerShell의 한글 해석을 위해 UTF-8 BOM으�
 | 05_CheckHancom.ps1 | `C:\Program Files (x86)\Hnc\HOffice2024\Bin\Hwp.exe` 존재 및 ProductVersion `13.*` 확인 | 상태 읽기 |
 | 06_InstallHancom.ps1 | 아래 한컴 설치 흐름 수행, 완료 시 HancomState=정상 | 키, 상태, MSI, VC++ x86, setup.ini |
 | backup_1_06_InstallHancom.ps1 | 06으로 위임하는 호환 진입점. 이전 독립 설치 로직 제거 | 06의 검증을 동일하게 적용 |
-| Scripts/Test-DeploymentPrerequisites.ps1 | Main 시작 시 키 검증. 실패 시 안내 및 코드 1 | 설치·제거 실행 없음 |
+| client/Scripts/Test-DeploymentPrerequisites.ps1 | Main 시작 시 키 검증. 실패 시 안내 및 코드 1 | 설치·제거 실행 없음 |
 
 03/04/06은 상태가 정상 또는 설치 필요가 아니면 STATE_INVALID로 종료합니다. 설치 상태가 정상인 경우 설치를 건너뜁니다. 키는 Main 및 설치 모듈 진입 시 항상 필요합니다.
 
