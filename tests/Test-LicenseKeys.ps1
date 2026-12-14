@@ -1,5 +1,5 @@
 ﻿$ErrorActionPreference='Stop'
-$root=Split-Path $PSScriptRoot -Parent
+$root=Join-Path (Split-Path $PSScriptRoot -Parent) 'client'
 . (Join-Path $root 'Scripts/LicenseKeys.ps1')
 $temp=Join-Path ([IO.Path]::GetTempPath()) ('duct-license-test-'+[guid]::NewGuid().ToString('N'))
 try {

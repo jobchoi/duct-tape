@@ -1,6 +1,6 @@
 ﻿# No installers run. Execute with powershell -File tests/Test-Common.ps1 or pwsh.
 $ErrorActionPreference = 'Stop'
-$root = Split-Path $PSScriptRoot -Parent
+$root = Join-Path (Split-Path $PSScriptRoot -Parent) 'client'
 $files = @(Get-ChildItem (Join-Path $root 'Scripts') -Filter *.ps1) + @(Get-ChildItem (Join-Path $root 'Modules') -Filter *.ps1)
 foreach ($file in $files) {
     $tokens = $null; $errors = $null

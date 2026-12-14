@@ -10,7 +10,7 @@ def test_license_ui(tmp_path):
         sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
     base=f'http://127.0.0.1:{port}'
     env=os.environ|{'DUCT_AUTH_MODE':'development','DUCT_DB_PATH':str(tmp_path/'db'),'DUCT_MEDIA_ROOT':str(tmp_path/'media')}
-    server=subprocess.Popen([sys.executable,'-m','uvicorn','Server.server:app','--host','127.0.0.1','--port',str(port)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    server=subprocess.Popen([sys.executable,'-m','uvicorn','server.Server.server:app','--host','127.0.0.1','--port',str(port)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
         for _ in range(100):
             try:
@@ -21,7 +21,7 @@ def test_license_ui(tmp_path):
             browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
             page=browser.new_page();errors=[]
             page.on('pageerror',lambda e:errors.append(str(e)));page.on('dialog',lambda d:d.accept())
-            page.goto(base+'/admin');page.get_by_role('link',name='제품 키·이력 관리',exact=True).click()
+            page.goto(base+'/ducttape/admin');page.get_by_role('link',name='제품 키·이력 관리',exact=True).click()
             expect(page.locator('#content')).to_be_visible()
             for n in range(3):
                 page.locator('#label').fill('good-'+str(n));page.locator('#product-key').fill('ABCDE-FGHIJ-KLMNO-PQRST-UVWXY')

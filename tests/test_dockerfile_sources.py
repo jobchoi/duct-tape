@@ -7,7 +7,7 @@ import shlex
 
 def test_dockerfile_copy_sources_exist():
     root = Path(__file__).resolve().parents[1]
-    for line in (root / "Dockerfile").read_text().splitlines():
+    for line in (root / "server/Dockerfile").read_text().splitlines():
         instruction, _, arguments = line.strip().partition(" ")
         if instruction.upper() != "COPY":
             continue

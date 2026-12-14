@@ -3,8 +3,8 @@ from uuid import uuid4
 import sqlite3
 import pytest
 from fastapi.testclient import TestClient
-from Server.server import create_app
-from Server.models.agent_jobs import JobStore
+from server.Server.server import create_app
+from server.Server.models.agent_jobs import JobStore
 
 ADMIN='admin-'+ 'a'*40
 READ='read-'+ 'r'*40
@@ -65,7 +65,7 @@ def test_legacy_agents_keep_approval_during_migration(tmp_path):
 def test_pages_have_separate_basic_flows_and_no_code_login(client):
     admin=client.get('/admin').text
     user=client.get('/client').text
-    assert 'href="/client"' not in admin and 'href="/admin"' not in user
+    assert 'href="/ducttape/client"' not in admin and 'href="/ducttape/admin"' not in user
     assert 'id="enroll"' not in admin
     assert 'id="access-token"' not in user
     assert '환경 셋업 시작' in user

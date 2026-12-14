@@ -15,12 +15,12 @@ from tests.test_managed_applications import package
 def test_app_registration_publish_client_selection_and_results(tmp_path):
     import httpx
     from playwright.sync_api import sync_playwright, expect
-    from Server.models.agent_jobs import JobStore
+    from server.Server.models.agent_jobs import JobStore
     with socket.socket() as sock:
         sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
     url=f'http://127.0.0.1:{port}';db=tmp_path/'test.sqlite3'
     env=os.environ|{'DUCT_AUTH_MODE':'development','DUCT_DB_PATH':str(db),'DUCT_MEDIA_ROOT':str(tmp_path/'media')}
-    server=subprocess.Popen([sys.executable,'-m','uvicorn','Server.server:app','--host','127.0.0.1','--port',str(port)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    server=subprocess.Popen([sys.executable,'-m','uvicorn','server.Server.server:app','--host','127.0.0.1','--port',str(port)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
         with httpx.Client(base_url=url,trust_env=False,timeout=10) as client:
             for _ in range(100):
@@ -35,7 +35,7 @@ def test_app_registration_publish_client_selection_and_results(tmp_path):
                 browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
                 page=browser.new_page(viewport={'width':1280,'height':1000});errors=[]
                 page.on('pageerror',lambda error:errors.append(str(error)))
-                page.goto(url+'/admin/apps')
+                page.goto(url+'/ducttape/admin/apps')
                 expect(page.locator('#message')).to_contain_text('연결됨')
                 for name,value in dict(id='sample',name='Sample <script>bad()</script>',version='1.0.0',installer='ArgosMDMSetup.msi',product_code='A23A2428-0549-4AF0-8C9B-85F60CBE9AE7').items():
                     page.locator(f'[name="{name}"]').fill(value)
@@ -49,9 +49,9 @@ def test_app_registration_publish_client_selection_and_results(tmp_path):
                 expect(page.get_by_role('button',name='비공개로 전환')).to_be_visible()
                 assert page.locator('#app-list script').count()==0
                 # Same browser tab storage as the existing client portal.
-                page.goto(url+'/client')
+                page.goto(url+'/ducttape/client')
                 page.evaluate('(id)=>sessionStorage.setItem("duct-client-device",id)',identity)
-                page.goto(url+'/client/apps')
+                page.goto(url+'/ducttape/client/apps')
                 expect(page.locator('#app-list')).to_contain_text('Sample <script>bad()</script>')
                 page.locator('#app-list input[type=checkbox]').check()
                 page.get_by_role('button',name='선택 앱 설치',exact=True).click()
@@ -67,7 +67,7 @@ def test_app_registration_publish_client_selection_and_results(tmp_path):
                 expect(page.locator('#jobs')).to_contain_text('MDM 사용자 등록 필요',timeout=15000)
                 expect(page.locator('#jobs')).to_contain_text('설치 작업 완료')
                 page.screenshot(path='/tmp/duct-v2-client.png',full_page=True)
-                page.goto(url+'/admin/apps')
+                page.goto(url+'/ducttape/admin/apps')
                 expect(page.locator('#jobs')).to_contain_text('V2-TEST-PC')
                 expect(page.locator('#jobs')).to_contain_text('재부팅 필요')
                 page.screenshot(path='/tmp/duct-v2-admin.png',full_page=True)
@@ -82,7 +82,7 @@ def test_app_registration_publish_client_selection_and_results(tmp_path):
                     json={'published':True,'reviewed':True}).status_code==200
                 private=tmp_path/'media/Config/ArgosEnrollment.json';private.parent.mkdir(parents=True,exist_ok=True)
                 private.write_text(json.dumps({'server_url':'https://mdm.example','username':'school','password':'TEST-ONLY'}));private.chmod(0o600)
-                page.goto(url+'/client/apps')
+                page.goto(url+'/ducttape/client/apps')
                 row=page.locator('#app-list tr').filter(has_text='Argos MDM')
                 expect(row.locator('input')).to_be_disabled()
                 with page.expect_download() as download:

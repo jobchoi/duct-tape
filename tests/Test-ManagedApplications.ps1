@@ -1,5 +1,5 @@
 ﻿$ErrorActionPreference='Stop'
-$repo=Split-Path $PSScriptRoot -Parent
+$repo=Join-Path (Split-Path $PSScriptRoot -Parent) 'client'
 . (Join-Path $repo 'Scripts/ManagedApplications.ps1')
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $fixture=Join-Path $env:TEMP ('duct-app-test-'+[guid]::NewGuid().ToString('N'))

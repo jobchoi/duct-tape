@@ -1,5 +1,5 @@
 ﻿$ErrorActionPreference = 'Stop'
-$root = Split-Path $PSScriptRoot -Parent
+$root = Join-Path (Split-Path $PSScriptRoot -Parent) 'client'
 . (Join-Path $root 'Scripts/ReportStatus.ps1')
 $temporary = Join-Path ([IO.Path]::GetTempPath()) ('duct-report-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory $temporary | Out-Null

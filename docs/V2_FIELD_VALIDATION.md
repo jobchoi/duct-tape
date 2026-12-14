@@ -10,7 +10,7 @@
 - repo/: 전용 Git 체크아웃. 운영 duct-tape/repo를 변경하지 않는다.
 - data/db, temp, uploads: 신규 시험 데이터. 운영 DB를 복사하거나 공유하지 않는다.
 - .env: 신규 시험 인증키. 서버에서 별도 생성하고 600 권한으로 보관한다.
-- compose.yaml: 단일 운영 정의. [프로젝트별 Pi 예제](../deploy/compose.v2.pi.yml)를 최초 준비에만 사용한다.
+- compose.yaml: 단일 운영 정의. [프로젝트별 Pi 예제](../server/deploy/compose.v2.pi.yml)를 최초 준비에만 사용한다.
 - 설치 원본: `../duct-tape/data/media`를 읽기 전용으로 연결한다. 원본을 바꾸면 두 환경에 영향이 있으므로 이번 작업에서 수정하지 않는다.
 - HTTP: localhost 8001. HTTPS 접속 경로는 기존 서비스 매핑을 보존한 별도 tailnet 전용 포트로 검증한다. 외부 공개 Funnel을 추가하지 않는다.
 
@@ -47,7 +47,7 @@
 - 에이전트 ZIP/앱 규약 관련 Python: 20 passed(37.08초), 기존 TestClient 사용 중단 예정 경고 1건.
 - Pi: commit `d4872b8`로 ARM64 이미지 빌드·healthy 확인. localhost8001 secure·media.ready=true, 운영 컨테이너 4개 ID 불변.
 - 실제 Pi HTTP 스모크 24개 통과: 익명 차단/운영과 인증키 분리, 페이지/ZIP 비밀 제외, QR, 앱 목록, 승인, 빈 시리얼, 다른 PC 보고 차단, 실패 재시도·새 작업 ID/중복 차단, 완료 후 두 앱 보고, 시험 컨테이너 재시작 후 등록/결과 보존, DB 백업 복원. 설치기는 실행하지 않았다.
-- 모의 등록/보고는 정리했고 종료된 시험 작업 이력은 보존했다. 상위 manage.sh doctor 통과.
+- 모의 등록/보고는 정리했고 종료된 시험 작업 이력은 보존했다. 상위 server/manage.sh doctor 통과.
 - HTTPS9443: 최초 자동 설정은 SSH 계정 권한 때문에 진행하지 못했으나 사용자가 sudo로 설정을 완료했다. 이후 HTTPS API 200·secure 모드·media.ready=true·ZIP의 HTTPS 서버 주소를 확인했다. 기존443/8443/10000 매핑 보존과9443의 tailnet 전용 설정도 확인했다.
 - 실제 Windows 설치·재부팅·현장 재시도: PC 미준비로 미수행.
 
@@ -59,8 +59,8 @@ Tailscale HTTPS 방식은 [Serve 공식 안내](https://tailscale.com/docs/refer
 
 ```bash
 cd /home/jobchoi/web-server/duct-tape-v2
-./manage.sh status
-./manage.sh check
+bash server/manage.sh status
+bash server/manage.sh check
 ```
 
 현재 localhost8001을 SSH로 확인하려면 접속하는 PC에서 터널을 유지한다. 이 경로는 UI/API 확인용이다.

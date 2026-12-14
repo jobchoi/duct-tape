@@ -41,12 +41,12 @@
 | 최초 연결 | 중복 확인 후 자동 승인 | 관리자 화면에서 PC 연결 한 번 승인 |
 | 같은 PC 재신청 | 기존 식별값 재사용, 중복 생성 없음 | 기존 설치/연결 상태 확인 필요 |
 
-MachineGuid는 식별값이며 인증 수단은 아니다. PC 이름은 표시용으로 사용한다. 모드별 차이는 `Server/security.py`의 `SecurityPolicy`에 분리했다. `DUCT_AUTH_MODE`의 기본값은 secure다.
+MachineGuid는 식별값이며 인증 수단은 아니다. PC 이름은 표시용으로 사용한다. 모드별 차이는 `server/Server/security.py`의 `SecurityPolicy`에 분리했다. `DUCT_AUTH_MODE`의 기본값은 secure다.
 
 로컬 무인증 테스트는 공유 서버와 다른 임시 DB·루프백 포트에서 실행한다.
 
 ```bash
-DUCT_AUTH_MODE=development DUCT_DB_PATH=/tmp/duct-local-onboarding.sqlite3 .venv/bin/python -m uvicorn Server.server:app --host 127.0.0.1 --port 8001
+DUCT_AUTH_MODE=development DUCT_DB_PATH=/tmp/duct-local-onboarding.sqlite3 .venv/bin/python -m uvicorn server.Server.server:app --host 127.0.0.1 --port 8001
 ```
 
 Windows/WSL 호스트에서 `http://localhost:8001/admin`, `/client`로 확인한다. 이 임시 포트는 Tailscale 공유 주소에 연결하지 않았다. 현재 Tailscale 공유 서버의 8000 포트는 secure를 유지한다.
@@ -61,7 +61,7 @@ Windows/WSL 호스트에서 `http://localhost:8001/admin`, `/client`로 확인�
 
 ## 구조와 검증
 
-Model은 `Server/models/`, Controller는 `Server/controllers/`, View는 `Server/views/`, 인증 정책은 `Server/security.py`에 둔다. `agent_package.py`는 고정 허용 목록으로 ZIP을 생성하며 임의 경로나 비밀 파일을 포함하지 않는다. Windows 실행 도구는 고정 작업만 실행한다.
+Model은 `server/Server/models/`, Controller는 `server/Server/controllers/`, View는 `server/Server/views/`, 인증 정책은 `server/Server/security.py`에 둔다. `agent_package.py`는 고정 허용 목록으로 ZIP을 생성하며 임의 경로나 비밀 파일을 포함하지 않는다. Windows 실행 도구는 고정 작업만 실행한다.
 
 자동 테스트는 ZIP 내용과 비밀 제외, 로컬 연결 신청/중복, 매체 누락 차단, 준비 후 작업 요청/claim/완료, 운영 인증, 로그인 표시와 기본 화면을 검증한다. PowerShell 실제 HTTP 보고는 secure/development 두 모드에서 확인한다.
 

@@ -1,8 +1,8 @@
 """Admin feature boundaries, persistence, serial reuse and QR payload safety."""
 import pytest
 from fastapi.testclient import TestClient
-from Server.server import create_app
-from Server.models.qr import encode
+from server.Server.server import create_app
+from server.Server.models.qr import encode
 from tests.test_managed_applications import ADMIN,W,R,auth,register,upload,manifest
 
 @pytest.fixture

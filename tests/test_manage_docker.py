@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1] / 'server'
 
 
 def test_docker_dispatch_is_scoped_and_preserves_exit_codes(tmp_path):

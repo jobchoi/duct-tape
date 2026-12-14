@@ -3,9 +3,9 @@
 # ==========================================
 
 # 1. 보안 및 라이선스 (가장 중요 🚨)
-/Config/*
-!/Config/*.example
-/Config/HancomKey.txt
+/client/Config/*
+!/client/Config/*.example
+/client/Config/HancomKey.txt
 *.txt
 *.json
 # XML/JSON은 내용으로 키 유무를 판단할 수 없어 기본 제외
@@ -17,8 +17,8 @@
 
 # 2. 대용량 설치 파일 및 패키지
 Hancom/
-/Office/*
-!/Office/README.md
+/client/Office/*
+!/client/Office/README.md
 *.exe
 *.msi
 *.cab
@@ -29,10 +29,10 @@ Hancom/
 *.log
 *.tmp
 
-/Logs/
+/client/Logs/
 
 # Central monitoring runtime and Python environments
-/Server/data/
+/server/Server/data/
 *.sqlite3
 *.sqlite3-*
 *.db
@@ -43,13 +43,13 @@ __pycache__/
 .pytest_cache/
 !requirements.txt
 !requirements-dev.txt
-!/Server/requirements-browser.txt
+!/server/Server/requirements-browser.txt
 
-!/GoogleAppsScript/appsscript.json
+!/server/GoogleAppsScript/appsscript.json
 
 # Local credentials and diagnostic fixtures (never publish)
 *.env
-/Config/schools.json
+/client/Config/schools.json
 /seed_dummy.py
 .clasprc.json
 .clasp.json
@@ -64,11 +64,11 @@ __pycache__/
 /app-stage-*/
 
 # Application installation sources (keep only guidance)
-/Tools/*
-!/Tools/README.md
+/client/Tools/*
+!/client/Tools/README.md
 
 # Reviewed application metadata contains paths only, never product keys
-!/Config/Applications.json
+!/client/Config/Applications.json
 
 # Standalone publishing environment and OAuth files
 /.venv-blog/
@@ -79,3 +79,7 @@ __pycache__/
 
 # Runtime product-key encryption material
 **/license-vault/
+
+/.codex-out/
+!/client/Config/app.conf
+/client/logs/

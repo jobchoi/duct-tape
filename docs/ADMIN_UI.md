@@ -10,7 +10,7 @@
 - 적용 안내·변경/작업 기록은 details로 접는다. 중요한 작업 조건은 각 확인 대화상자에서도 확인한다.
 - 모바일은 입력 영역을1열로 바꾸며 넓은 표는 표 영역 안에서 가로 스크롤한다. 페이지 전체 가로 넘침을 막는다.
 
-구현: Server/static/dashboard.css, Server/views/{admin,licenses,tools,applications}.html, licenses.js, applications.js/css. 기존 DOM ID/API 계약을 유지하며 서버 기능·키/이력 저장 방식·설치 스크립트는 변경하지 않는다.
+구현: server/Server/static/dashboard.css, server/Server/views/{admin,licenses,tools,applications}.html, licenses.js, applications.js/css. 기존 DOM ID/API 계약을 유지하며 서버 기능·키/이력 저장 방식·설치 스크립트는 변경하지 않는다.
 
 ## 검증
 

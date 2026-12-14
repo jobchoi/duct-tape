@@ -4,8 +4,8 @@ import sqlite3
 import time
 import pytest
 from fastapi.testclient import TestClient
-from Server.server import create_app
-from Server.models.agent_jobs import JobStore
+from server.Server.server import create_app
+from server.Server.models.agent_jobs import JobStore
 
 ADMIN = 'admin-' + 'a'*40
 READ = 'read-' + 'r'*40
@@ -32,7 +32,7 @@ def request(action='report-test', **extra):
 
 def test_pages_and_privilege_separation(api):
     c, _ = api
-    assert c.get('/', follow_redirects=False).headers['location'] == '/client'
+    assert c.get('/', follow_redirects=False).headers['location'] == '/ducttape/client'
     assert '이 PC 환경 셋업' in c.get('/client').text
     assert '연결된 PC' in c.get('/admin').text
     for token in (READ, WRITE, 'wrong'):
@@ -109,7 +109,7 @@ def test_concurrent_claim_and_persistence(api):
 
 def test_artifact_upload_cannot_overwrite_agent_scripts(tmp_path):
     from fastapi import FastAPI
-    from Server.controllers.artifacts import router
+    from server.Server.controllers.artifacts import router
     app = FastAPI()
     app.include_router(router(tmp_path, ADMIN))
     with TestClient(app) as c:

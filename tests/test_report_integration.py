@@ -25,7 +25,7 @@ def test_powershell_to_fastapi(tmp_path, mode):
     writer = 'loopback-test-writer-' + 'x' * 40
     reader = 'loopback-test-reader-' + 'y' * 40
     env = os.environ | {'DUCT_DB_PATH': str(tmp_path / 'db.sqlite3'), 'DUCT_REPORT_TOKEN': writer, 'DUCT_READ_TOKEN': reader, 'DUCT_AUTH_MODE': mode}
-    server = subprocess.Popen([sys.executable, '-m', 'uvicorn', 'Server.server:app', '--host', '127.0.0.1', '--port', str(port)],
+    server = subprocess.Popen([sys.executable, '-m', 'uvicorn', 'server.Server.server:app', '--host', '127.0.0.1', '--port', str(port)],
                               cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     origin = f'http://127.0.0.1:{port}'
     try:
@@ -34,7 +34,7 @@ def test_powershell_to_fastapi(tmp_path, mode):
                 if server.poll() is not None:
                     pytest.fail('Loopback server exited')
                 try:
-                    if client.get(origin + '/client').status_code == 200:
+                    if client.get(origin + '/ducttape/client').status_code == 200:
                         break
                 except httpx.TransportError:
                     pass
@@ -59,7 +59,7 @@ function Get-CimInstance { param($ClassName,$Filter,$ErrorAction)
 }
 & $Reporter -StateFile $StatePath -Stage '06' -Status completed -ErrorCode '' -ConfigPath $ConfigPath
 ''', encoding='utf-8-sig')
-            result = subprocess.run([engine, '-NoProfile', '-File', str(harness), '-Reporter', str(ROOT / 'Scripts/ReportStatus.ps1'),
+            result = subprocess.run([engine, '-NoProfile', '-File', str(harness), '-Reporter', str(ROOT / 'client/Scripts/ReportStatus.ps1'),
                                      '-StatePath', str(state), '-ConfigPath', str(config)], capture_output=True, text=True, timeout=20)
             assert result.returncode == 0, 'PowerShell HTTP sender failed'
             response = client.get(origin + '/api/devices', headers={'X-Duct-Tape-Request':'1'} if mode == 'development' else {'Authorization': f'Bearer {reader}'})

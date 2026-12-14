@@ -15,7 +15,7 @@
 ## 실행
 
 1. 다른 설치가 진행 중이지 않은 테스트 기기에서 시작합니다. 한 기기에서 설치를 중복 실행하지 않습니다.
-2. 수동 설치 시 내부 실행 도구 Scripts/RunSetup.bat을 관리자 권한으로 실행합니다. 키 파일 존재 및 내용 검증이 모든 모듈보다 먼저 수행됩니다.
+2. 수동 설치 시 내부 실행 도구 client/Scripts/RunSetup.bat을 관리자 권한으로 실행합니다. 키 파일 존재 및 내용 검증이 모든 모듈보다 먼저 수행됩니다.
 3. UNC 공유는 pushd를 사용합니다. 관리자 계정의 공유 접근 권한을 확인합니다. HTTP 매체는 같은 구조로 로컬에 내려받은 후 실행합니다.
 4. Office 준비 로딩바 및 설치 안내를 확인합니다. 로딩바는 실제 설치 완료율을 의미하지 않습니다.
 5. `%TEMP%\Tapbook_State.json`과 `%TEMP%\duct-tape\Deployment.log`를 확인합니다. RebootRequired=true이면 재부팅하고 앱 실행·정품 인증을 별도로 확인합니다.
@@ -59,7 +59,7 @@ Config/Monitoring.json.example을 준비한 뒤 [[Central-Monitoring]]에 따라
 
 `Config/OfficeKey.txt.example`을 `Config/OfficeKey.txt`로 복사하고 Office LTSC Professional Plus 2024 키만 한 줄로 입력한다. 형식은 영숫자 5자씩 5그룹을 하이픈으로 연결한 25자 키다. 예제 문구·공백·여러 줄은 거부한다. 실제 키는 Git 제외 파일에만 보관한다.
 
-`Office/install.xml`은 제품/언어/설치 옵션만 담는 원본 설정으로 두며 PIDKEY에 실제 키를 직접 기록하지 않는다. `Scripts/OfficeConfiguration.ps1`이 설치 직전에 별도 키를 읽고 현재 실행 계정과 SYSTEM만 접근하는 임시 폴더의 XML에 PIDKEY를 주입한다. ODT 명령줄에는 임시 XML 경로만 넘긴다. 성공/실패 모두 임시 파일을 정리하고 원본 XML은 변경하지 않는다.
+`Office/install.xml`은 제품/언어/설치 옵션만 담는 원본 설정으로 두며 PIDKEY에 실제 키를 직접 기록하지 않는다. `client/Scripts/OfficeConfiguration.ps1`이 설치 직전에 별도 키를 읽고 현재 실행 계정과 SYSTEM만 접근하는 임시 폴더의 XML에 PIDKEY를 주입한다. ODT 명령줄에는 임시 XML 경로만 넘긴다. 성공/실패 모두 임시 파일을 정리하고 원본 XML은 변경하지 않는다.
 
 현재 구현은 ProPlus2024Volume 단일 제품에 적용한다. 2021/Standard/Excel 단품/Visio 등 여러 제품은 키와 판별 정책이 달라 별도 확장해야 한다. Office 키와 한컴 키는 사전 검증에서 확인해 제거 작업 전에 누락·형식 오류로 중단한다.
 

@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-. (Join-Path (Split-Path $PSScriptRoot -Parent) 'Scripts/Common.ps1')
+. (Join-Path (Join-Path (Split-Path $PSScriptRoot -Parent) 'client') 'Scripts/Common.ps1')
 $script:InstalledRuntime = $null
 $script:Calls = 0
 $script:ExitCode = 0

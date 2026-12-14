@@ -1,7 +1,7 @@
 from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
-from Server.server import create_app
+from server.Server.server import create_app
 
 ADMIN='admin-'+'a'*40
 WRITE='writer-'+'w'*40

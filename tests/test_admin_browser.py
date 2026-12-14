@@ -2,8 +2,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 import os,sys,time,socket,subprocess,json,sqlite3
-from Server.models.agent_jobs import JobStore
-from Server.outbox import initialize
+from server.Server.models.agent_jobs import JobStore
+from server.Server.outbox import initialize
 
 
 import pytest
@@ -19,7 +19,7 @@ def test_admin_browser_acceptance():
        connection.execute('INSERT INTO devices VALUES (?,?,?,?,?,?)',('',did,str(uuid4()),'2026-10-08T00:00:00Z','2026-10-08T00:00:00Z',json.dumps(payload)))
      with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
      env=os.environ|{'DUCT_AUTH_MODE':'development','DUCT_DB_PATH':str(db),'DUCT_MEDIA_ROOT':str(Path(temp)/'media'),'PLAYWRIGHT_BROWSERS_PATH':'/tmp/duct-browser'}
-     server=subprocess.Popen([sys.executable,'-m','uvicorn','Server.server:app','--host','127.0.0.1','--port',str(port)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+     server=subprocess.Popen([sys.executable,'-m','uvicorn','server.Server.server:app','--host','127.0.0.1','--port',str(port)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
      try:
       import httpx
       for _ in range(100):
@@ -30,7 +30,7 @@ def test_admin_browser_acceptance():
       with sync_playwright() as p:
        browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
        page=browser.new_page(viewport={'width':1440,'height':1000});errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
-       page.goto(f'http://127.0.0.1:{port}/admin');expect(page.locator('#admin-content')).to_be_visible()
+       page.goto(f'http://127.0.0.1:{port}/ducttape/admin');expect(page.locator('#admin-content')).to_be_visible()
        expect(page.locator('#empty')).to_be_visible();expect(page.locator('#start')).to_be_disabled()
        expect(page.locator('#legacy-reports')).to_be_visible();assert not page.locator('#legacy-reports').evaluate('(e)=>e.open')
        page.screenshot(path='/tmp/duct-admin-empty.png',full_page=True)
