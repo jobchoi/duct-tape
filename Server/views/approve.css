@@ -1,0 +1,13 @@
+body { margin:0; background:#f3f6fa; color:#172b43; font:16px/1.5 system-ui,sans-serif }
+main { max-width:32rem; margin:auto; padding:20px 16px; overflow-wrap:anywhere }
+a, #status { color:#1654ac; font-weight:700 }
+h1 { margin:16px 0 0; font-size:1.65rem }
+h2 { font-size:1.15rem; margin:22px 0 10px }
+section, article { background:white; padding:16px; margin-bottom:12px; border:1px solid #d8e1ed; border-radius:16px }
+section h2 { margin:0 }
+p { margin:6px 0 14px; color:#475c72 }
+button { color:white; background:#1758be; font:inherit; font-weight:700; border:none; border-radius:10px; min-height:52px; width:100%; cursor:pointer }
+button:disabled { opacity:.6 }
+#durations:not([hidden]) { display:flex; gap:8px }
+#stop { background:#ab263a }
+strong, article button { font-size:1.2rem }

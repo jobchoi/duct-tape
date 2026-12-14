@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PC 승인 · duct-tape</title>
+  <link rel="stylesheet" href="/approve.css">
+  <script defer src="/approve.js"></script>
+</head>
+<body>
+<main>
+  <a href="/admin">← PC 관리</a>
+  <h1>PC 승인</h1>
+  <p id="notice" role="status">연결 확인 중…</p>
+  <a id="login" href="/admin#access" hidden>관리자 키로 로그인</a>
+  <div id="content" hidden>
+    <section>
+      <h2>내 USB 일괄 승인</h2>
+      <p>지금부터 내 USB로 요청하는 PC만 자동 승인합니다.</p>
+      <p id="status"></p>
+      <div id="durations">
+        <button data-minutes="30">30분</button>
+        <button data-minutes="60">1시간</button>
+        <button data-minutes="120">2시간</button>
+      </div>
+      <button id="stop" hidden>즉시 끄기</button>
+    </section>
+    <h2 id="count"></h2>
+    <div id="pending"></div>
+  </div>
+</main>
+</body>
+</html>

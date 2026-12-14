@@ -17,7 +17,7 @@ def browser(role='admin', session=True, key='', mode='secure'):
       set innerHTML(_) {throw Error('Unsafe HTML');}
     }
     const elements={};
-    for (const id of ['access','access-token','disconnect','devices','summary','empty','unmanaged','selected','request','start','result','notice','resolve','revoke','client-state','onboarding','auth-status','login-button','admin-content','media-status','start-reason','legacy-reports','legacy-count','metric-online','metric-pending','metric-media','progress-panel','progress-state','progress-meta','progress-caption','progress-bar','progress-warning','progress-events']) elements[id]=new Element();
+    for (const id of ['access','access-fields','usb','invalidate','usb-result','access-token','disconnect','devices','summary','empty','unmanaged','selected','request','start','result','notice','resolve','revoke','client-state','onboarding','auth-status','login-button','admin-content','media-status','start-reason','legacy-reports','legacy-count','metric-online','metric-pending','metric-media','progress-panel','progress-state','progress-meta','progress-caption','progress-bar','progress-warning','progress-events']) elements[id]=new Element();
     const document={body:{dataset:{role:ROLE}},getElementById:id=>elements[id],createElement:()=>new Element()};
     const location={hash:KEY ? (MODE==='development'?'#device=':'#key=')+KEY:'',pathname:ROLE==='admin'?'/admin':'/client'};
     const history={replaceState(){location.hash='';}};
@@ -44,7 +44,7 @@ def browser(role='admin', session=True, key='', mode='secure'):
       return {ok:mode==='ok',status:mode==='unauthorized'?401:409,json:async()=>data};
     }
     '''.replace('ROLE',json.dumps(role)).replace('SESSION',json.dumps(session)).replace('KEY',json.dumps(key)).replace('MODE',json.dumps(mode)))
-    ctx.eval(SOURCE.read_text())
+    ctx.eval(SOURCE.read_text(encoding='utf-8'))
     settle(ctx)
     return ctx
 
@@ -53,6 +53,46 @@ def settle(ctx):
     for _ in range(100):
         if not ctx.execute_pending_job(): return
     raise AssertionError('Unbounded async work')
+
+
+def test_phone_poll_login_batch_and_manual_approval():
+    ctx = quickjs.Context()
+    ctx.eval("""
+      const nodes = {}, duration = {dataset:{minutes:'30'}};
+      const document = {
+        getElementById:id=>nodes[id] || (nodes[id]={replaceChildren(...rows){this.rows=rows;}}),
+        createElement:()=>({append(...items){this.items=items;}}),
+        querySelectorAll:()=>[duration]
+      };
+      const AbortSignal={timeout:()=>({})};
+      let poll, interval, loggedIn=false, calls=[];
+      function setInterval(fn,ms){poll=fn;interval=ms;}
+      async function fetch(path,options){
+        calls.push({path,...options});
+        return {ok:loggedIn,status:401,json:async()=>({window:null,agents:[
+          {hostname:'<fake>',device_id:'pc',approved:0,requested_at:123},
+          {hostname:'other',device_id:'other',approved:1}
+        ]})};
+      }
+    """)
+    ctx.eval(SOURCE.with_name('approve.js').read_text(encoding='utf-8'))
+    settle(ctx)
+    assert ctx.eval('interval===5000 && !nodes.login.hidden && nodes.content.hidden')
+    ctx.eval('loggedIn=true;poll()')
+    settle(ctx)
+    assert ctx.eval('nodes.pending.rows.length') == 1
+    assert ctx.eval('nodes.pending.rows[0].items[0].textContent') == '<fake>'
+    ctx.eval('nodes.pending.rows[0].items[2].onclick()')
+    settle(ctx)
+    ctx.eval('duration.onclick()')
+    settle(ctx)
+    ctx.eval('nodes.stop.onclick()')
+    settle(ctx)
+    calls = json.loads(ctx.eval('JSON.stringify(calls)'))
+    assert all(c['headers']['X-Duct-Tape-Request']=='1' for c in calls)
+    assert [(c['method'], c['path']) for c in calls if c['method']!='GET'] == [
+        ('POST','/api/admin/agents/pc/approve'), ('POST','/api/admin/batch'),
+        ('DELETE','/api/admin/batch')]
 
 
 def select(ctx):

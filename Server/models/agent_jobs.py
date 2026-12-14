@@ -35,6 +35,18 @@ class JobStore:
                 device_id TEXT PRIMARY KEY, hostname TEXT NOT NULL,
                 agent_hash TEXT NOT NULL UNIQUE, client_hash TEXT NOT NULL UNIQUE,
                 last_seen REAL NOT NULL DEFAULT 0);
+            CREATE TABLE IF NOT EXISTS usb_codes (
+                code_hash TEXT PRIMARY KEY, owner TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS approval_windows (
+                id INTEGER PRIMARY KEY, owner TEXT NOT NULL, started REAL NOT NULL,
+                expires REAL NOT NULL, stopped REAL, capacity INTEGER NOT NULL,
+                used INTEGER NOT NULL DEFAULT 0);
+            CREATE UNIQUE INDEX IF NOT EXISTS current_window
+                ON approval_windows(owner) WHERE stopped IS NULL;
+            CREATE TABLE IF NOT EXISTS approval_requests (
+                id INTEGER PRIMARY KEY, device_id TEXT NOT NULL, hostname TEXT NOT NULL,
+                requested_at REAL, approved_at REAL, method TEXT, window_id INTEGER);
+            CREATE INDEX IF NOT EXISTS request_device ON approval_requests(device_id, id);
             CREATE TABLE IF NOT EXISTS agent_jobs (
                 id TEXT PRIMARY KEY, device_id TEXT NOT NULL, action TEXT NOT NULL,
                 state TEXT NOT NULL, created REAL NOT NULL, updated REAL NOT NULL,
@@ -79,15 +91,55 @@ class JobStore:
             raise PermissionError
         return row['device_id']
 
-    def join(self, device_id, hostname):
+    def issue_usb(self, owner):
+        code = secrets.token_urlsafe(32)
+        with closing(self.connect()) as db, db:
+            db.execute('INSERT INTO usb_codes VALUES (?,?)', (digest(code), owner))
+        return code
+
+    def invalidate_usb(self, owner):
+        with closing(self.connect()) as db, db:
+            db.execute('DELETE FROM usb_codes WHERE owner=?', (owner,))
+
+    def set_window(self, owner, minutes, capacity=50):
+        with closing(self.connect()) as db, db:
+            db.execute('BEGIN IMMEDIATE')
+            now = time.time()
+            db.execute('''UPDATE approval_windows SET stopped=min(?,expires)
+                          WHERE owner=? AND stopped IS NULL''', (now, owner))
+            if minutes:
+                db.execute('''INSERT INTO approval_windows(owner,started,expires,capacity)
+                              VALUES (?,?,?,?)''', (owner, now, now + minutes*60, capacity))
+
+    def window(self, owner):
+        with closing(self.connect()) as db:
+            now = time.time()
+            row = db.execute('''SELECT expires,used,capacity FROM approval_windows
+                                WHERE owner=? AND stopped IS NULL AND expires>?''',
+                             (owner, now)).fetchone()
+            return dict(row, remaining=row['expires']-now) if row else None
+
+    def join(self, device_id, hostname, usb_code=None):
         agent, client = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
         with closing(self.connect()) as db, db:
             db.execute('BEGIN IMMEDIATE')
             if db.execute('SELECT 1 FROM agents WHERE device_id=?', (device_id,)).fetchone():
                 raise FileExistsError
-            db.execute('INSERT INTO agents VALUES (?,?,?,?,?,0,0)',
-                       (device_id, hostname, digest(agent), digest(client), time.time()))
-        return dict(agent_token=agent, client_token=client, device_id=device_id, approved=False)
+            now = time.time()
+            window = None
+            if usb_code:
+                window = db.execute('''SELECT id FROM approval_windows JOIN usb_codes USING(owner)
+                    WHERE code_hash=? AND stopped IS NULL AND expires>? AND used<capacity''',
+                    (digest(usb_code), now)).fetchone()
+            if window:
+                db.execute('UPDATE approval_windows SET used=used+1 WHERE id=?', (window['id'],))
+            db.execute('INSERT INTO agents VALUES (?,?,?,?,?,?,0)',
+                       (device_id, hostname, digest(agent), digest(client), now, bool(window)))
+            db.execute('''INSERT INTO approval_requests
+                (device_id,hostname,requested_at,approved_at,method,window_id) VALUES (?,?,?,?,?,?)''',
+                (device_id, hostname, now, now if window else None,
+                 'batch' if window else None, window['id'] if window else None))
+        return dict(agent_token=agent, client_token=client, device_id=device_id, approved=bool(window))
 
     def info(self, device_id):
         with closing(self.connect()) as db:
@@ -98,8 +150,20 @@ class JobStore:
 
     def approve(self, device_id):
         with closing(self.connect()) as db, db:
-            if not db.execute('UPDATE agents SET approved=1 WHERE device_id=?', (device_id,)).rowcount:
+            db.execute('BEGIN IMMEDIATE')
+            row = db.execute('SELECT hostname,approved FROM agents WHERE device_id=?', (device_id,)).fetchone()
+            if not row:
                 raise LookupError
+            if row['approved']:
+                return
+            db.execute('UPDATE agents SET approved=1 WHERE device_id=?', (device_id,))
+            now = time.time()
+            changed = db.execute("""UPDATE approval_requests SET approved_at=?, method='manual'
+                          WHERE id=(SELECT max(id) FROM approval_requests WHERE device_id=?)""",
+                       (now, device_id))
+            if not changed.rowcount:  # Pending before request timestamps were introduced.
+                db.execute("""INSERT INTO approval_requests(device_id,hostname,approved_at,method)
+                              VALUES (?,?,?,'manual')""", (device_id, row['hostname'], now))
 
     def report_identity(self, token):
         identity = self.authenticate(token, 'agent')
@@ -115,7 +179,9 @@ class JobStore:
 
     def agents(self):
         with closing(self.connect()) as db:
-            return [dict(row) for row in db.execute('SELECT device_id, hostname, last_seen, approved, setup_ready FROM agents ORDER BY hostname')]
+            return [dict(row) for row in db.execute('''SELECT device_id, hostname, last_seen, approved, setup_ready,
+                (SELECT requested_at FROM approval_requests WHERE device_id=agents.device_id
+                 ORDER BY id DESC LIMIT 1) AS requested_at FROM agents ORDER BY hostname''')]
 
     def jobs(self, device_id=None):
         with closing(self.connect()) as db, db:
@@ -276,7 +342,13 @@ class AdminLogin(StrictModel):
     token: str = Field(min_length=32, max_length=512)
 
 
+class ApprovalWindow(StrictModel):
+    minutes: Literal[30, 60, 120]
+    capacity: int = Field(default=50, ge=1, le=2147483647, strict=True)
+
+
 class JoinRequest(StrictModel):
+    usb_code: str | None = None
     device_id: UUID
     hostname: str = Field(min_length=1, max_length=160)
 

@@ -1,4 +1,5 @@
 """HTTP controllers: roles are separate from the read-only monitoring token."""
+import os
 import secrets
 from uuid import UUID
 from pathlib import Path
@@ -7,7 +8,8 @@ from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.security import HTTPBearer
 from starlette.background import BackgroundTask
 from Server.models.agent_jobs import Enrollment, JobRequest, AdminJobRequest, JobUpdate, AdminLogin, JoinRequest, AgentHeartbeat
-from Server.models.admin_sessions import COOKIE, HEADER
+from Server.models.admin_sessions import COOKIE, HEADER, TAILNET_USER
+from Server.models.agent_jobs import ApprovalWindow
 from Server.models.job_progress import ProgressBatch
 from Server.models.agent_package import build as build_agent_package
 
@@ -103,9 +105,43 @@ def router(store, admin_token, sessions, policy, root, media):
     def configuration():
         return {'auth_mode': policy.mode, 'agent_download': '/download/agent.zip', 'media': media.manifest()}
 
+    def owner(request: Request, authenticated=Depends(admin)):
+        if sessions.tailnet_owner(request) and request.headers.get(HEADER) == '1':
+            return 'tailnet:' + request.headers[TAILNET_USER].strip().lower()
+        return 'key:' + sessions.digest(admin_token)
+
+    @routes.get('/api/admin/batch')
+    def batch(identity=Depends(owner)):
+        return {'window': store.window(identity)}
+
+    @routes.post('/api/admin/batch')
+    def enable(body: ApprovalWindow, identity=Depends(owner)):
+        store.set_window(identity, body.minutes, body.capacity)
+        return batch(identity)
+
+    @routes.delete('/api/admin/batch')
+    def disable(identity=Depends(owner)):
+        store.set_window(identity, 0)
+        return {'window': None}
+
+    @routes.delete('/api/admin/usb')
+    def invalidate(identity=Depends(owner)):
+        store.invalidate_usb(identity)
+        return {'accepted': True}
+
+    def origin(request):
+        return (os.getenv('DUCT_PUBLIC_URL') or str(request.base_url)).rstrip('/')
+
+    @routes.get('/download/usb.zip')
+    def usb(request: Request, identity=Depends(owner)):
+        package = build_agent_package(root, origin(request), store.issue_usb(identity))
+        return Response(package, media_type='application/zip',
+                        headers={'Content-Disposition': 'attachment; filename="duct-tape-usb.zip"',
+                                 'Cache-Control': 'no-store'})
+
     @routes.get('/download/agent.zip')
     def download(request: Request):
-        package = build_agent_package(root, str(request.base_url).rstrip('/'))
+        package = build_agent_package(root, origin(request))
         return Response(package, media_type='application/zip',
                         headers={'Content-Disposition': 'attachment; filename="duct-tape-agent.zip"'})
 
@@ -125,7 +161,7 @@ def router(store, admin_token, sessions, policy, root, media):
     @routes.post('/api/agent/join')
     def join(body: JoinRequest):
         try:
-            result = store.join(str(body.device_id), body.hostname)
+            result = store.join(str(body.device_id), body.hostname, body.usb_code)
         except FileExistsError:
             if not policy.development:
                 raise HTTPException(409, 'Device already connected') from None
@@ -237,6 +273,18 @@ def router(store, admin_token, sessions, policy, root, media):
     @routes.get('/admin')
     def admin_page():
         return FileResponse(views / 'admin.html')
+
+    @routes.get('/admin/approve')
+    def approval_page():
+        return FileResponse(views / 'approve.html')
+
+    @routes.get('/approve.js')
+    def approval_script():
+        return FileResponse(views / 'approve.js', media_type='text/javascript')
+
+    @routes.get('/approve.css')
+    def approval_style():
+        return FileResponse(views / 'approve.css', media_type='text/css')
 
     @routes.get('/portal.js')
     def javascript():

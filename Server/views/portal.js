@@ -149,6 +149,27 @@ const portal = (() => {
     finally {pending=false;if (current===version && connected()) {clearTimeout(timer);poll(current);}}
   });
   if (admin) {
+    el('usb').addEventListener('click', async () => {
+      el('usb').disabled=true;
+      try {
+        const response=await fetch('/download/usb.zip',{headers:{'X-Duct-Tape-Request':'1'},cache:'no-store'});
+        if (!response.ok) throw Error();
+        const link=document.createElement('a');
+        link.href=URL.createObjectURL(await response.blob());
+        link.download='duct-tape-usb.zip';
+        link.click();
+        setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+        el('usb-result').textContent='USB 압축 파일을 다운로드했습니다.';
+      } catch (_) { el('usb-result').textContent='USB 다운로드 실패. 로그인 상태를 확인하세요.'; }
+      finally { el('usb').disabled=false; }
+    });
+    el('invalidate').addEventListener('click', async () => {
+      if (!confirm('지금까지 내 계정에서 발급한 모든 USB 코드를 무효화할까요?')) return;
+      try {
+        await api('/api/admin/usb',null,'DELETE');
+        el('usb-result').textContent='이전 USB 코드를 무효화했습니다.';
+      } catch (error) { el('usb-result').textContent=error.message; }
+    });
     el('access').addEventListener('submit',async event=>{
       event.preventDefault();const key=el('access-token').value.trim();disconnect();const current=version;if (!key) return;
       el('notice').textContent='로그인 확인 중…';el('login-button').disabled=true;
