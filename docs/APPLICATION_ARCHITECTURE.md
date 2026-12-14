@@ -1,5 +1,7 @@
 # 애플리케이션 모듈 구조
 
+> 저장소에서 Windows 배포 루트는 `client/`입니다. `Scripts/`, `Modules/`, `Config/` 등 설치 파일의 상대 경로는 배포 루트를 기준으로 읽습니다.
+
 ## 방향
 
 Tools는 고정 설치 경로가 아니라 원본을 참고하는 후보 위치다. 초기 버전 `D:\work\tutor\backup\1007_usb\pc-setup\duct-tape`의 Main → 앱별 PowerShell 모듈 순서를 참고했다. 초기 버전은 읽기만 했으며 키·로그·백업 스크립트는 복사하지 않았다.

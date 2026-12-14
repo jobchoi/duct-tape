@@ -20,7 +20,7 @@ const context = vm.createContext({document:{getElementById:id=>elements[id],crea
     if (mode === 'offline') throw new Error('offline');
     return {ok:mode==='ok',status:mode==='unauthorized'?401:200,json:async()=>({devices:[payload]})};
   }});
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../Server/static/dashboard.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../server/Server/static/dashboard.js'),'utf8'),context);
 const flush = () => new Promise(resolve => setImmediate(resolve));
 (async () => {
   elements.token.value='read-test-token'; elements.login.listeners.submit({preventDefault(){}}); await flush();

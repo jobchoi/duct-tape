@@ -2,8 +2,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 import os,sys,time,socket,subprocess,json,sqlite3
-from Server.models.agent_jobs import JobStore
-from Server.outbox import initialize
+from server.Server.models.agent_jobs import JobStore
+from server.Server.outbox import initialize
 
 
 import pytest
@@ -19,7 +19,7 @@ def test_admin_browser_acceptance():
        connection.execute('INSERT INTO devices VALUES (?,?,?,?,?,?)',('',did,str(uuid4()),'2026-10-08T00:00:00Z','2026-10-08T00:00:00Z',json.dumps(payload)))
      with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
      env=os.environ|{'DUCT_AUTH_MODE':'development','DUCT_DB_PATH':str(db),'PLAYWRIGHT_BROWSERS_PATH':'/tmp/duct-browser'}
-     server=subprocess.Popen([sys.executable,'-m','uvicorn','Server.server:app','--host','127.0.0.1','--port',str(port)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+     server=subprocess.Popen([sys.executable,'-m','uvicorn','server.Server.server:app','--host','127.0.0.1','--port',str(port)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
      try:
       import httpx
       for _ in range(100):

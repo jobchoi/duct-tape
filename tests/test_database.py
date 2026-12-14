@@ -2,7 +2,7 @@ from contextlib import closing
 from concurrent.futures import ThreadPoolExecutor
 import sqlite3
 import pytest
-from Server.database import connect
+from server.Server.database import connect
 
 
 def test_concurrent_short_connections_and_failure_release(tmp_path):

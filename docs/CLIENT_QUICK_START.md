@@ -1,5 +1,7 @@
 # 클라이언트 간편 실행
 
+> 저장소에서 Windows 배포 루트는 `client/`입니다. `Scripts/`, `Modules/`, `Config/` 등 설치 파일의 상대 경로는 배포 루트를 기준으로 읽습니다.
+
 Windows 클라이언트에서 `Client.bat`을 더블클릭하면 관리자 권한 요청 후 설정·보고 테스트·배포 메뉴가 열린다. Windows PowerShell 5.1을 사용하며 클라이언트에 Python은 필요 없다.
 
 ## 담당자가 준비할 항목

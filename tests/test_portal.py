@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 import quickjs
 
-SOURCE=Path(__file__).resolve().parents[1]/'Server/views/portal.js'
+SOURCE=Path(__file__).resolve().parents[1]/'server/Server/views/portal.js'
 
 
 def browser(role='admin', session=True, key='', mode='secure'):

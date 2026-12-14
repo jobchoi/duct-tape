@@ -2,7 +2,7 @@
 from typing import Literal
 from pathlib import PurePosixPath
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from Server.models.application_catalog import module_paths
+from server.Server.models.application_catalog import module_paths
 
 PHASES = {
     'queued':'서버 요청 접수', 'starting':'실행 도구 준비', 'media_ready':'설치 원본 확인',

@@ -1,5 +1,7 @@
 # 환경 셋업 사용 방법
 
+> 저장소에서 Windows 배포 루트는 `client/`입니다. `Scripts/`, `Modules/`, `Config/` 등 설치 파일의 상대 경로는 배포 루트를 기준으로 읽습니다.
+
 기본 기획은 [SETUP_PLAN.md](SETUP_PLAN.md)에 정리했다. 선택 설치·수동 코드 교환은 제외하고 다운로드 → 최초 연결 → 셋업 요청을 우선 검증한다.
 
 ## 처음 사용하는 PC
@@ -24,7 +26,7 @@
 
 실행 도구는 이 파일들의 준비 여부를 서버에 보고한다. 없으면 웹에서 `설치 매체 준비 필요`를 표시하고 셋업 요청을 차단한다. 준비 여부는 파일 존재 확인이며 실제 키/매체 유효성은 Main의 사전 검증에서 확인한다. 원본 폴더에 매체/키가 이미 있다면 설치 도구가 함께 복사한다. 세부 매체 조건은 [배포 가이드](wiki/Deployment-Guide.md)를 따른다.
 
-설치 원본이 저장소 밖에 있으면 `config/app.conf`에 `DUCT_MEDIA_ROOT="/mnt/d/deployment/duct-tape"`처럼 WSL에서 접근 가능한 상위 폴더를 지정하고 서버를 재시작한다. 그 아래에 Office/, Hancom/, Config/HancomKey.txt 구조가 있어야 한다. `.gitignore`는 Git 추적에만 영향을 주며 이 읽기/전송을 차단하지 않는다.
+설치 원본이 저장소 밖에 있으면 `server/config/app.conf`에 `DUCT_MEDIA_ROOT="/mnt/d/deployment/duct-tape"`처럼 WSL에서 접근 가능한 상위 폴더를 지정하고 서버를 재시작한다. 그 아래에 Office/, Hancom/, Config/HancomKey.txt 구조가 있어야 한다. `.gitignore`는 Git 추적에만 영향을 주며 이 읽기/전송을 차단하지 않는다.
 
 서버 원본이 준비되면 PC에 파일이 없어도 셋업 버튼이 활성화된다. 승인된 에이전트가 `/api/agent/media`에서 비공개 ZIP을 받아 압축을 풀고 실제 설치를 시작한다. 정식 매체 전체와 키를 전달하되 서버 `.env`나 기타 설정은 전달하지 않는다. 공개 실행 도구 ZIP에는 계속 키를 넣지 않는다.
 
@@ -39,12 +41,12 @@
 | 최초 연결 | 중복 확인 후 자동 승인 | 관리자 화면에서 PC 연결 한 번 승인 |
 | 같은 PC 재신청 | 기존 식별값 재사용, 중복 생성 없음 | 기존 설치/연결 상태 확인 필요 |
 
-MachineGuid는 식별값이며 인증 수단은 아니다. PC 이름은 표시용으로 사용한다. 모드별 차이는 `Server/security.py`의 `SecurityPolicy`에 분리했다. `DUCT_AUTH_MODE`의 기본값은 secure다.
+MachineGuid는 식별값이며 인증 수단은 아니다. PC 이름은 표시용으로 사용한다. 모드별 차이는 `server/Server/security.py`의 `SecurityPolicy`에 분리했다. `DUCT_AUTH_MODE`의 기본값은 secure다.
 
 로컬 무인증 테스트는 공유 서버와 다른 임시 DB·루프백 포트에서 실행한다.
 
 ```bash
-DUCT_AUTH_MODE=development DUCT_DB_PATH=/tmp/duct-local-onboarding.sqlite3 .venv/bin/python -m uvicorn Server.server:app --host 127.0.0.1 --port 8001
+DUCT_AUTH_MODE=development DUCT_DB_PATH=/tmp/duct-local-onboarding.sqlite3 .venv/bin/python -m uvicorn server.Server.server:app --host 127.0.0.1 --port 8001
 ```
 
 Windows/WSL 호스트에서 `http://localhost:8001/admin`, `/client`로 확인한다. 이 임시 포트는 Tailscale 공유 주소에 연결하지 않았다. 현재 Tailscale 공유 서버의 8000 포트는 secure를 유지한다.
@@ -59,7 +61,7 @@ Windows/WSL 호스트에서 `http://localhost:8001/admin`, `/client`로 확인�
 
 ## 구조와 검증
 
-Model은 `Server/models/`, Controller는 `Server/controllers/`, View는 `Server/views/`, 인증 정책은 `Server/security.py`에 둔다. `agent_package.py`는 고정 허용 목록으로 ZIP을 생성하며 임의 경로나 비밀 파일을 포함하지 않는다. Windows 실행 도구는 고정 작업만 실행한다.
+Model은 `server/Server/models/`, Controller는 `server/Server/controllers/`, View는 `server/Server/views/`, 인증 정책은 `server/Server/security.py`에 둔다. `agent_package.py`는 고정 허용 목록으로 ZIP을 생성하며 임의 경로나 비밀 파일을 포함하지 않는다. Windows 실행 도구는 고정 작업만 실행한다.
 
 자동 테스트는 ZIP 내용과 비밀 제외, 로컬 연결 신청/중복, 매체 누락 차단, 준비 후 작업 요청/claim/완료, 운영 인증, 로그인 표시와 기본 화면을 검증한다. PowerShell 실제 HTTP 보고는 secure/development 두 모드에서 확인한다.
 

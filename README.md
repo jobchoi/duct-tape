@@ -2,6 +2,14 @@
 
 학교 Windows 기기 20~50대의 Office LTSC 2024·한컴오피스 2024 배포 자동화입니다. Main.bat과 PowerShell 01~06 모듈을 Scripts/Common.ps1 기반으로 공통화했습니다. FastAPI/SQLite 중앙 관제와 자동 상태 보고를 구현했습니다. Google Sheets 미러링은 Phase 4 예정입니다.
 
+## 저장소 구조
+
+- Windows 실행 파일은 `client/Main.bat`, `client/Client.bat`, `client/InstallAgent.bat`입니다. 아래 설치 절차의 상대 경로는 `client/` 기준입니다.
+- FastAPI 코드는 `server/Server/`, 서버 설정은 `server/config/app.conf`에 있습니다. `.env`와 `.venv`는 저장소 루트에 둡니다.
+- 루트에서 가상환경을 활성화하고 `python -m pip install -r server/Server/requirements-dev.txt`로 의존성을 설치합니다. [인증 설정](docs/wiki/Central-Monitoring.md) 후 `python -m uvicorn server.Server.server:app` 또는 Linux에서 `./server/manage.sh start`로 실행합니다.
+- Docker 이미지는 루트에서 `docker build -f server/Dockerfile .`로 빌드합니다. [Compose 배포](docs/PI_DOCKER.md) · [HTTP 계약](docs/API.md)
+- 루트에서 `python -m pytest`로 검증합니다. [분리 전후 결과](docs/refactor-split-report.md)
+
 ## 요구사항과 빠른 시작
 
 1. 관리자 권한 Windows/Windows PowerShell 5.1, 기관 구매 라이선스와 정식 설치 매체를 준비합니다. 현재 런타임 테스트는 PowerShell 7.4.6/Linux에서 수행했으며 Windows 설치 인수 검증은 남아 있습니다.
@@ -44,6 +52,6 @@ Windows 클라이언트에서는 `Client.bat`을 더블클릭해 보고 설정, 
 
 기본 흐름과 추후 범위는 [단순화 기획](docs/SETUP_PLAN.md)에 기록했습니다. 로컬 테스트와 운영 인증은 SecurityPolicy로 분리합니다.
 
-앱별 원본과 설치 모듈은 [Config/Applications.json](Config/Applications.json)에서 정의합니다. Tools는 참고 원본 후보이며 고정 실행 경로가 아닙니다. [애플리케이션 모듈 구조](docs/APPLICATION_ARCHITECTURE.md).
+앱별 원본과 설치 모듈은 [Config/Applications.json](client/Config/Applications.json)에서 정의합니다. Tools는 참고 원본 후보이며 고정 실행 경로가 아닙니다. [애플리케이션 모듈 구조](docs/APPLICATION_ARCHITECTURE.md).
 
 셋업 시작 후 실제 다운로드량·압축 해제·모듈 단계를 [실시간 진행 내역](docs/LIVE_PROGRESS.md)으로 확인할 수 있습니다.

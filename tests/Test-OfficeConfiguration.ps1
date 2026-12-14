@@ -1,5 +1,5 @@
 ﻿$ErrorActionPreference='Stop'
-$root=Split-Path $PSScriptRoot -Parent
+$root=Join-Path (Split-Path $PSScriptRoot -Parent) 'client'
 . (Join-Path $root 'Scripts/OfficeConfiguration.ps1')
 $temp=Join-Path ([IO.Path]::GetTempPath()) ('duct-office-test-'+[guid]::NewGuid().ToString('N'))
 function Assert-Code {param([scriptblock]$Run,[string]$Code)

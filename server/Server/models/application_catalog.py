@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import json
 from pathlib import Path, PurePosixPath
 
-DEFAULT = Path(__file__).resolve().parents[2]/'Config/Applications.json'
+DEFAULT = Path(__file__).resolve().parents[3]/'client/Config/Applications.json'
 
 
 def relative(value):

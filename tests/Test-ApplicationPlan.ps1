@@ -1,5 +1,5 @@
 ﻿$ErrorActionPreference='Stop'
-$root=Split-Path $PSScriptRoot -Parent
+$root=Join-Path (Split-Path $PSScriptRoot -Parent) 'client'
 . (Join-Path $root 'Scripts/ApplicationMedia.ps1')
 . (Join-Path $root 'Scripts/InvokeApplications.ps1')
 $temp=Join-Path ([IO.Path]::GetTempPath()) ('duct-apps-'+[guid]::NewGuid().ToString('N'))

@@ -13,9 +13,9 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from Server.gas_relay import GasRelay, RelayError, load_schools
-from Server.outbox import Outbox, enqueue, initialize
-from Server.server import create_app
+from server.Server.gas_relay import GasRelay, RelayError, load_schools
+from server.Server.outbox import Outbox, enqueue, initialize
+from server.Server.server import create_app
 from test_server import READ, WRITE, R, W, sample
 
 TOKEN = 'school-one-' + 's' * 40

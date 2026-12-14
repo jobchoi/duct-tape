@@ -1,5 +1,7 @@
 # 모듈 상세 명세
 
+> 저장소에서 Windows 배포 루트는 `client/`입니다. `Scripts/`, `Modules/`, `Config/` 등 설치 파일의 상대 경로는 배포 루트를 기준으로 읽습니다.
+
 [[Home]] · [[Deployment-Guide]]
 
 ## 공통 실행 계약

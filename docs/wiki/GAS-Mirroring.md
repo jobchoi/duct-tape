@@ -1,5 +1,7 @@
 # GAS 배포 설정 및 현장 테스트 체크리스트
 
+> 저장소에서 Windows 배포 루트는 `client/`입니다. `Scripts/`, `Modules/`, `Config/` 등 설치 파일의 상대 경로는 배포 루트를 기준으로 읽습니다.
+
 [[Home]] · [[Central-Monitoring]]
 
 기준 커밋: `2067162`. 문서 작성만 완료했으며 실제 배포·시트 쓰기·Windows 설치는 별도 승인 후 수행한다. 아래 `<...>`는 치환 자리표시자이며 실제 비밀값이 아니다.
@@ -33,7 +35,7 @@ school_code	school_type	grade	hostname	serial	status	office	hancom	stage	error_c
 
 ## 2. GAS 프로젝트·Script Properties
 
-- [ ] 테스트용 Apps Script 프로젝트에 `GoogleAppsScript/Code.gs`와 `appsscript.json`을 반영한다.
+- [ ] 테스트용 Apps Script 프로젝트에 `server/GoogleAppsScript/Code.gs`와 `appsscript.json`을 반영한다.
 - [ ] 프로젝트 설정에서 manifest 표시를 켜고, 서비스의 Google Sheets API v4(`Sheets`)를 확인한다. 표준 Cloud 프로젝트를 연결했다면 해당 프로젝트에서도 Sheets API를 활성화한다. [공식 안내](https://developers.google.com/apps-script/guides/services/advanced)
 - [ ] 프로젝트 설정 → 스크립트 속성에 다음 **두 JSON 문자열**을 등록한다. OS 환경변수와는 별개 저장소이다.
 
@@ -87,7 +89,7 @@ GAS 직접 시험은 로컬 시험 도구에서 설정의 비밀을 읽어 서�
 로컬 모의 검증: `node tests/test_gas_receiver.cjs`. 실제 클라우드 결과와 구분한다. 실패 큐 재실행은 같은 **테스트 DB·환경변수**로 다음 명령을 사용한다.
 
 ```text
-python -m Server.replay_outbox --retry-failed --limit 50
+python -m server.Server.replay_outbox --retry-failed --limit 50
 ```
 
 이 명령은 해당 DB의 모든 failed 작업을 재대기 상태로 바꾼다. 종료 코드 0만 보지 말고 출력의 groups/worker_error 및 조회 토큰으로 GET /api/outbox를 확인한다.
@@ -103,7 +105,7 @@ python -m Server.replay_outbox --retry-failed --limit 50
 $testState = Join-Path $env:TEMP 'duct-tape-field-test.json'
 @{ OfficeState='정상'; HancomState='정상'; SerialNumber='TEST-SERIAL'; Model='TEST-MODEL'; RebootRequired=$false } |
     ConvertTo-Json | Set-Content -LiteralPath $testState -Encoding UTF8
-powershell -NoProfile -File .\Scripts\ReportStatus.ps1 -StateFile $testState -Stage 06 -Status completed
+powershell -NoProfile -File .\client\Scripts\ReportStatus.ps1 -StateFile $testState -Stage 06 -Status completed
 Write-Host 'REPORT_CALL_RETURNED'
 ```
 

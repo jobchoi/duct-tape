@@ -5,7 +5,7 @@
 - 브랜치: `fix/server-startup` → `develop` (`--no-ff` 병합).
 - 복구 커밋: `01a250b` (`fix: restore server dependencies and load runtime configuration`).
 - 가상환경에서 서버 패키지가 누락되어 uvicorn 실행이 실패한 로그를 확인하고 의존성을 재설치했다.
-- 업로드용 `python-multipart` 의존성을 추가하고 `manage.sh`에서 `config/app.conf`와 `.env`를 로딩하도록 변경했다.
+- 업로드용 `python-multipart` 의존성을 추가하고 `server/manage.sh`에서 `server/config/app.conf`와 `.env`를 로딩하도록 변경했다.
 - 검증: 대시보드·인증 조회 API HTTP 200, Python 테스트 41개 통과 / 1개 생략(PowerShell 통합 테스트 런타임 미지정).
 
 ## 2026-10-07 클라이언트 간편 실행
@@ -187,7 +187,7 @@
 ## 2026-10-15 Pi 5 Docker 배포 구성
 
 - 브랜치: feat/pi-docker-deployment → develop.
-- Dockerfile/.dockerignore 및 deploy/compose.pi.yml을 추가했다. 기존 File Browser와 포트 충돌을 피하고 Pi loopback 8000 → 호스트 Tailscale HTTPS로 접속하는 구성이다.
+- server/Dockerfile/.dockerignore 및 server/deploy/compose.pi.yml을 추가했다. 기존 File Browser와 포트 충돌을 피하고 Pi loopback 8000 → 호스트 Tailscale HTTPS로 접속하는 구성이다.
 - DB·매체·임시 ZIP·업로드는 외부 볼륨으로 분리하고 매체/키/환경/DB를 이미지 빌드에서 제외했다. healthcheck와 컨테이너 로그 회전을 설정했다.
 - PI_DOCKER.md에 현재 ~/my-server/duct-tape 배치에 맞는 복사·환경·매체·실행·업데이트·등록 확인을 기록했다. Git 제외 파일과 미push 코드의 별도 이전 필요성을 명시했다.
 - Python 앱 원본·작업 큐 14개 통과. 이미지 복사 구조에서 공개 ZIP 생성과 HTTPS 주소/키 제외 확인, git diff --check 통과. Docker CLI가 없어 Compose 파싱/빌드/ARM64/Pi 현장 실행은 미검증이다. 원격 push는 수행하지 않았다.
@@ -208,7 +208,7 @@
 ## 2026-10-16 Docker 서버 관리 명령
 
 - 브랜치: feat/docker-management-commands → develop.
-- manage.sh docker start/stop/restart/status/logs/build/check를 추가하고 실제 명령을 실행 직전에 출력한다. 기존 WSL 실행 기능은 유지하며 Docker 모드는 셸로 .env를 로드하지 않는다.
+- server/manage.sh docker start/stop/restart/status/logs/build/check를 추가하고 실제 명령을 실행 직전에 출력한다. 기존 WSL 실행 기능은 유지하며 Docker 모드는 셸로 .env를 로드하지 않는다.
 - 상위 compose.duct-tape.yml을 저장소 위치 기준으로 찾고 duct-tape 서비스만 제어한다. 삭제/down/Funnel 자동 공개는 추가하지 않았다. PI_DOCKER.md에 사용 방법과 진행 작업 중 재시작 주의를 기록했다.
 - Bash 구문 검사 및 가짜 Docker/curl로 인자·공백 경로·오류 코드 전달·지원하지 않는 명령·파일 누락을 검증했다. 실제 Docker/Pi 서버는 이 작업에서 제어하지 않았다.
 

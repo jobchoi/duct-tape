@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from Server.server import create_app
+from server.Server.server import create_app
 
 WRITE = 'test-writer-' + 'a' * 40
 READ = 'test-reader-' + 'b' * 40

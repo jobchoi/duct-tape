@@ -1,5 +1,5 @@
 ﻿$ErrorActionPreference='Stop'
-$root=Split-Path $PSScriptRoot -Parent
+$root=Join-Path (Split-Path $PSScriptRoot -Parent) 'client'
 . (Join-Path $root 'Scripts/AgentActions.ps1')
 $fixture=Join-Path $env:TEMP ('duct-process-'+[guid]::NewGuid().ToString('N'))
 try {

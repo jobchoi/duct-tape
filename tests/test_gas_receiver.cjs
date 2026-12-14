@@ -12,7 +12,7 @@ const context = vm.createContext({
     rows[index]=data.values[0];writes++;
   }}}}
 });
-vm.runInContext(fs.readFileSync('GoogleAppsScript/Code.gs','utf8'),context);
+vm.runInContext(fs.readFileSync('server/GoogleAppsScript/Code.gs','utf8'),context);
 const headers=Array.from(vm.runInContext('HEADERS',context));
 const stamp=()=>new Date().toISOString().replace('Z','000+00:00');
 const base={school_code:'E01',school_type:'elementary',grade:6,hostname:'=IMPORTXML("bad")',serial:'000123',status:'completed',office:'정상',hancom:'정상',stage:'06',error_code:'',installer_exit_code:0,model:'테스트',mac:'00:11:22:33:44:55',reboot_required:false,observed_at:stamp(),received_at:stamp(),device_id:crypto.randomUUID(),report_id:crypto.randomUUID(),schema_version:1};

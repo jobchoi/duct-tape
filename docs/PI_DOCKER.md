@@ -13,8 +13,8 @@ Nginx의 html과 File Browser의 storage에는 앱 DB·.env·제품 키를 넣�
 ```text
 ~/my-server/
   docker-compose.yml          # 기존 Nginx/File Browser
-  compose.duct-tape.yml        # 저장소 deploy/compose.pi.yml을 복사
-  duct-tape/                  # 최신 코드, Dockerfile, .env
+  compose.duct-tape.yml        # 저장소 server/deploy/compose.pi.yml을 복사
+  duct-tape/                  # 최신 코드, server/Dockerfile, .env
   duct-data/                  # SQLite 영속 보관
   duct-temp/                  # 배포 ZIP 임시 공간, SSD 권장
   duct-uploads/               # 관리자 업로드 영속 보관
@@ -30,7 +30,7 @@ Nginx의 html과 File Browser의 storage에는 앱 DB·.env·제품 키를 넣�
 
 Pi의 duct-tape/.env에는 DUCT_REPORT_TOKEN, DUCT_READ_TOKEN, DUCT_ADMIN_TOKEN을 서로 다른 ASCII 32자 이상 값으로 설정한다. 공개 예제나 채팅에 실제 키를 넣지 않는다. 기존 WSL 전용 DUCT_SCHOOLS_PATH 등은 Pi에서 사용할 경로로 검토한다. 매체/DB 경로는 Compose가 컨테이너 경로로 지정한다. 이 예제는 별도 GAS 기관 레지스트리를 마운트하지 않는다.
 
-Dockerfile과 .dockerignore는 원본 매체·라이선스·.env·DB를 이미지에 넣지 않고 공개 실행 도구와 서버만 포함한다. 초기 이미지는 python:3.13-slim이며 운영 검증 후 이미지 digest를 고정할 수 있다. Pi는 64비트 OS/ARM64 Docker 환경을 확인한다.
+server/Dockerfile과 .dockerignore는 원본 매체·라이선스·.env·DB를 이미지에 넣지 않고 공개 실행 도구와 서버만 포함한다. 초기 이미지는 python:3.13-slim이며 운영 검증 후 이미지 digest를 고정할 수 있다. Pi는 64비트 OS/ARM64 Docker 환경을 확인한다.
 
 ## 실행
 
@@ -38,7 +38,7 @@ Dockerfile과 .dockerignore는 원본 매체·라이선스·.env·DB를 이미�
 
 ```bash
 cd ~/my-server
-cp duct-tape/deploy/compose.pi.yml compose.duct-tape.yml
+cp duct-tape/server/deploy/compose.pi.yml compose.duct-tape.yml
 mkdir -p duct-data duct-temp duct-uploads deployment/Office deployment/Hancom deployment/Config
 chmod 600 duct-tape/.env
 docker compose -f compose.duct-tape.yml config --quiet
@@ -66,22 +66,22 @@ tailscale serve status
 Pi에서 `cd ~/my-server/duct-tape` 후 아래 명령을 사용한다. 실행 직전에 실제 Docker/curl 명령을 출력한다. 저장소 위치를 기준으로 상위 compose.duct-tape.yml을 찾으므로 호출한 터미널 위치에 의존하지 않는다. 다른 위치의 Compose는 DUCT_COMPOSE_FILE 환경 변수에 절대 경로를 지정한다.
 
 ```bash
-./manage.sh docker start    # 서버 시작
-./manage.sh docker status   # duct-tape 컨테이너 상태
-./manage.sh docker logs     # 최근 80줄 + 실시간 로그, Ctrl+C로 조회 종료
-./manage.sh docker check    # localhost:8000 API 응답 확인
-./manage.sh docker stop     # 서버 중지
-./manage.sh docker restart  # 서버 재시작
-./manage.sh docker build    # 코드/환경 변경 후 재빌드·시작
+./server/manage.sh docker start    # 서버 시작
+./server/manage.sh docker status   # duct-tape 컨테이너 상태
+./server/manage.sh docker logs     # 최근 80줄 + 실시간 로그, Ctrl+C로 조회 종료
+./server/manage.sh docker check    # localhost:8000 API 응답 확인
+./server/manage.sh docker stop     # 서버 중지
+./server/manage.sh docker restart  # 서버 재시작
+./server/manage.sh docker build    # 코드/환경 변경 후 재빌드·시작
 ```
 
-`./manage.sh start`는 기존 WSL/Python 서버 명령이다. Pi의 Docker 서버는 반드시 docker 하위 명령을 사용한다. 중지/재시작/재빌드는 실행 중 설치·다운로드가 없는 때 수행한다. Nginx/File Browser 중지나 볼륨 삭제는 수행하지 않는다. .env를 화면에 출력하거나 셸로 불러오지 않고 Docker Compose가 읽도록 한다. Funnel은 자동 활성화하지 않으며 재부팅 후 접속 문제는 tailscale funnel status로 별도 확인한다. start 성공은 컨테이너 실행 요청 성공이므로 status/check로 앱 준비도 확인한다.
+`./server/manage.sh start`는 기존 WSL/Python 서버 명령이다. Pi의 Docker 서버는 반드시 docker 하위 명령을 사용한다. 중지/재시작/재빌드는 실행 중 설치·다운로드가 없는 때 수행한다. Nginx/File Browser 중지나 볼륨 삭제는 수행하지 않는다. .env를 화면에 출력하거나 셸로 불러오지 않고 Docker Compose가 읽도록 한다. Funnel은 자동 활성화하지 않으며 재부팅 후 접속 문제는 tailscale funnel status로 별도 확인한다. start 성공은 컨테이너 실행 요청 성공이므로 status/check로 앱 준비도 확인한다.
 
 업데이트는 설치 작업 종료 후 최신 코드를 반영하고 같은 Compose up -d --build를 실행한다. Git 제외 매체·환경·DB는 git pull로 전송되지 않는다. Docker DB 볼륨을 삭제하거나 down -v를 실행해 복구하려 하지 않는다.
 
 확인: healthcheck, HTTPS 화면/로그인, 새 에이전트 ZIP, PC 등록/승인, 관리자 요청→에이전트 실행→동일 작업 ID 완료 보고, UTF8 로그. 설치 후 앱 실행과 정품 인증은 별도로 확인한다. Docker 로그는 서버 로그이며 Windows 상세 로그는 클라이언트에 있다.
 
 현재 작업 환경에는 Docker CLI가 없어 이미지 빌드/Compose 실행/Pi ARM64 실장 시험은 수행하지 못했다. 로컬 서버/API 및 패키지 검증 결과와 실제 Pi 검증을 구분한다.
-로컬 검증: 앱 원본/작업 큐 Python 회귀 테스트 14개 통과. Dockerfile 복사 구조로 에이전트 ZIP을 생성하고 필수 파일·HTTPS 주소·키 제외를 확인했다.
+로컬 검증: 앱 원본/작업 큐 Python 회귀 테스트 14개 통과. server/Dockerfile 복사 구조로 에이전트 ZIP을 생성하고 필수 파일·HTTPS 주소·키 제외를 확인했다.
 
 공식 참고: [Compose version](https://docs.docker.com/reference/compose-file/version-and-name/), [File Browser Docker 포트/볼륨](https://github.com/filebrowser/filebrowser/blob/master/docs/installation.md).

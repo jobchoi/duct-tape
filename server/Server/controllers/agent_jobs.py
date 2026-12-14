@@ -6,10 +6,10 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, Query
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.security import HTTPBearer
 from starlette.background import BackgroundTask
-from Server.models.agent_jobs import Enrollment, JobRequest, AdminJobRequest, JobUpdate, AdminLogin, JoinRequest, AgentHeartbeat
-from Server.models.admin_sessions import COOKIE, HEADER
-from Server.models.job_progress import ProgressBatch
-from Server.models.agent_package import build as build_agent_package
+from server.Server.models.agent_jobs import Enrollment, JobRequest, AdminJobRequest, JobUpdate, AdminLogin, JoinRequest, AgentHeartbeat
+from server.Server.models.admin_sessions import COOKIE, HEADER
+from server.Server.models.job_progress import ProgressBatch
+from server.Server.models.agent_package import build as build_agent_package
 
 
 

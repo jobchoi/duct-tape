@@ -1,5 +1,7 @@
 # 배포 및 검증 가이드
 
+> 저장소에서 Windows 배포 루트는 `client/`입니다. `Scripts/`, `Modules/`, `Config/` 등 설치 파일의 상대 경로는 배포 루트를 기준으로 읽습니다.
+
 [[Home]] · [[Modules-Specification]]
 
 ## 준비
@@ -23,7 +25,7 @@
 단독 실행 예:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Modules\05_CheckHancom.ps1 -StateFile "$env:TEMP\Tapbook_State.json"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\client\Modules\05_CheckHancom.ps1 -StateFile "$env:TEMP\Tapbook_State.json"
 ```
 
 ## 문제 해결

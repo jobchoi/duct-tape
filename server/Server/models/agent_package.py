@@ -1,8 +1,9 @@
 """Build a small public agent archive from a fixed, secret-free allowlist."""
 from io import BytesIO
 from zipfile import ZipFile, ZIP_DEFLATED
-from Server.models.application_catalog import module_paths
+from server.Server.models.application_catalog import module_paths
 
+# Paths relative to client/ double as portable archive names.
 FILES = (
     'InstallAgent.bat', 'Main.bat', 'Config/Applications.json', 'Scripts/ApplicationMedia.ps1', 'Scripts/InvokeApplications.ps1',
     'Scripts/Agent.ps1', 'Scripts/JobProgress.ps1', 'Scripts/ProgressDelivery.ps1', 'Scripts/AgentRegistration.ps1', 'Scripts/AgentActions.ps1', 'Scripts/ClientSetup.ps1',
@@ -13,7 +14,8 @@ FILES = (
 )
 
 
-def build(root, origin):
+def build(repository, origin):
+    root = repository / "client"
     stream = BytesIO()
     with ZipFile(stream, 'w', ZIP_DEFLATED) as archive:
         files = tuple(dict.fromkeys((*FILES, *module_paths(root/'Config/Applications.json'))))

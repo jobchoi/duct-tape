@@ -5,12 +5,12 @@ from datetime import datetime
 import hashlib
 import secrets
 import sqlite3
-from Server.database import connect as connect_database
+from server.Server.database import connect as connect_database
 import time
 from uuid import uuid4, UUID
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from Server.models.job_progress import label
+from server.Server.models.job_progress import label
 
 
 def digest(value):
@@ -192,7 +192,7 @@ class JobStore:
             received=datetime.fromisoformat(legacy_row['received_at'].replace('Z','+00:00')).timestamp()
             payload=json.loads(legacy_row['payload']);stage=payload.get('stage')
             if received>=row['created'] and stage in ('Preflight','01','02','03','04','05','06'):
-                from Server.models.job_progress import MODULES
+                from server.Server.models.job_progress import MODULES
                 known={name.split('_',1)[0]:text for name,text in MODULES.items()}
                 legacy={'label':known.get(stage,'사전 검사'), 'status':payload.get('status'), 'received':received}
         more=len(rows)>500;rows=rows[:500]

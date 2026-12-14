@@ -1,22 +1,24 @@
 # Phase 4 GAS 미러링 설계 및 승인된 보완 계약
 
+> 저장소에서 Windows 배포 루트는 `client/`입니다. `Scripts/`, `Modules/`, `Config/` 등 설치 파일의 상대 경로는 배포 루트를 기준으로 읽습니다.
+
 초기 설계 이후 2026-09-28에 기존 코어 검증·보완과 필수 정수 grade 계약이 승인되었다. 구현·로컬 검증 결과는 PROJECT_PLAN.md를 따른다. 실제 GAS 배포·시트 쓰기는 미수행이다. 범위는 FastAPI → GAS → Sheets 단방향 릴레이이다. 시트 → 서버 역방향 동기화는 제외하고 별도 승인 대상으로 둔다.
 
 ## 승인 요청 파일 목록
 
 | 파일 | 예정 변경 |
 | --- | --- |
-| Server/server.py | 학교·학년 스키마/인증 범위, SQLite 마이그레이션, BackgroundTasks 연결 |
-| Server/gas_relay.py (신규) | HTTPS 전송, 요청 서명, 응답 검증, 제한 재시도 |
-| Server/outbox.py (신규) | 미전송 이벤트 저장·작업 점유·성공/실패 기록·재전송 |
-| Server/replay_outbox.py (신규) | 유휴 상태에서 관리자가 미전송 작업을 재실행하는 CLI |
-| Server/requirements.txt, requirements-dev.txt | httpx를 서버 실행 의존성으로 추가하고 테스트 의존성 정리 |
+| server/Server/server.py | 학교·학년 스키마/인증 범위, SQLite 마이그레이션, BackgroundTasks 연결 |
+| server/Server/gas_relay.py (신규) | HTTPS 전송, 요청 서명, 응답 검증, 제한 재시도 |
+| server/Server/outbox.py (신규) | 미전송 이벤트 저장·작업 점유·성공/실패 기록·재전송 |
+| server/Server/replay_outbox.py (신규) | 유휴 상태에서 관리자가 미전송 작업을 재실행하는 CLI |
+| server/Server/requirements.txt, requirements-dev.txt | httpx를 서버 실행 의존성으로 추가하고 테스트 의존성 정리 |
 | Config/Monitoring.json.example | SchoolCode, Grade 예제 추가 |
 | Config/Schools.json.example (신규) | 학교 코드·유형·학교별 보고 토큰·GAS 경로/키 식별자의 비밀값 없는 예제 |
 | Scripts/ReportStatus.ps1 | 학교·학년 허용 필드 전송, 기존 설치 장애 격리 유지 |
-| Server/static/index.html, dashboard.js | 학교·학년 표시 및 필터 |
-| GoogleAppsScript/Code.gs (신규) | doPost 검증, 학교별 목적지 선택, 고정 열 upsert·중복/역순 방어 |
-| GoogleAppsScript/appsscript.json (신규) | 고급 Sheets 서비스 설정, 필요한 권한 선언. 비밀값 포함 금지 |
+| server/Server/static/index.html, dashboard.js | 학교·학년 표시 및 필터 |
+| server/GoogleAppsScript/Code.gs (신규) | doPost 검증, 학교별 목적지 선택, 고정 열 upsert·중복/역순 방어 |
+| server/GoogleAppsScript/appsscript.json (신규) | 고급 Sheets 서비스 설정, 필요한 권한 선언. 비밀값 포함 금지 |
 | tests/test_server.py, test_report_integration.py, Test-ReportStatus.ps1, test_dashboard.cjs | 기존 동작 및 메타데이터 계약 확장 |
 | tests/test_gas_relay.py, test_gas_receiver.cjs (신규) | 장애·재시작·동시성·서명·열 매핑·RAW 쓰기 검증 |
 | .gitignore | 실제 학교 설정 제외 유지, 비밀값 없는 GAS manifest의 정확한 경로만 허용 |

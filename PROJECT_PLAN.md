@@ -1,5 +1,7 @@
 # duct-tape 프로젝트 계획
 
+> 저장소에서 Windows 배포 루트는 `client/`입니다. `Scripts/`, `Modules/`, `Config/` 등 설치 파일의 상대 경로는 배포 루트를 기준으로 읽습니다.
+
 ## 운영 원칙 및 현재 상태
 
 - 상태 표기: `[ ]` 대기, `[/]` 진행 중, `[x]` 완료.
@@ -70,7 +72,7 @@
 
 - [x] Phase 진입 승인 및 실제 파일 목록 확정.
 - [x] 보고 스키마 정의: Hostname, Serial, Model, MAC, Office/Hancom 상태, 에러코드, 보고 시각 및 기기 식별 기준.
-- [x] `Server/server.py`: `POST /api/report`, 입력 검증, SQLite 저장 및 반복 보고 갱신 처리.
+- [x] `server/Server/server.py`: `POST /api/report`, 입력 검증, SQLite 저장 및 반복 보고 갱신 처리.
 - [x] `GET /`: 기기별 진행·완료·오류·최종 보고 시각을 표시하는 자동 갱신 테이블 대시보드.
 - [x] `Scripts/ReportStatus.ps1`: `Invoke-RestMethod` 보고, 타임아웃 및 제한된 재시도. 관제 장애가 설치를 중단시키지 않도록 처리.
 - [x] 클라이언트 진행/완료/실패 시 보고 연결, 서버 주소 및 접근 인증 설정 분리.
@@ -81,7 +83,7 @@
 - [x] Phase 3 커밋·원격 push·develop 통합 및 원격 동기화.
 - [ ] 기관망 배포 및 Windows 현장 인수 승인/검증.
 
-예상 영향 파일: `Server/server.py`, 서버 의존성·설정 예제 및 UI 파일, `Scripts/ReportStatus.ps1`, 공통/호출 모듈, `.gitignore`, 관련 문서. SQLite DB와 인증정보는 추적 제외.
+예상 영향 파일: `server/Server/server.py`, 서버 의존성·설정 예제 및 UI 파일, `Scripts/ReportStatus.ps1`, 공통/호출 모듈, `.gitignore`, 관련 문서. SQLite DB와 인증정보는 추적 제외.
 
 ## Phase 4 — GAS 단방향 웹훅 릴레이 (코어 검증·보완 승인됨)
 
@@ -93,7 +95,7 @@
 - [x] 사용자 코어 검증·보완 승인 (2026-09-28).
 - [ ] 학교별 보고 인증·school_code/grade 스키마·기존 SQLite 마이그레이션 구현.
 - [ ] BackgroundTasks, SQLite outbox, HTTPS POST 및 제한 재시도·응답 검증 구현.
-- [ ] GoogleAppsScript/Code.gs: 서명 검증·학교별 목적지·A:T 고정 RAW 쓰기·잠금·중복/역순 처리 구현.
+- [ ] server/GoogleAppsScript/Code.gs: 서명 검증·학교별 목적지·A:T 고정 RAW 쓰기·잠금·중복/역순 처리 구현.
 - [ ] 클라이언트 메타데이터·대시보드 필터·비밀값 없는 설정 예제·운영 문서 작성.
 - [ ] 서버/PowerShell/GAS 모의 테스트 및 20~50대 동시 이벤트 검증.
 - [ ] 실제 GAS 테스트 배포·시트 쓰기 승인 및 인수 검증.
@@ -175,7 +177,7 @@ Phase 3는 후속 사용자 승인으로 c70d778에 커밋하고 feature 및 dev
 - [x] Step 1-1: dashboard.js:11 중복 삽입을 사용자 지정 집계 한 줄로 수정. node --check 통과.
 - [x] Step 1-1: 승인된 git rm --cached -- seed_dummy.py 수행. 로컬 파일 존재·인덱스 제외·ignore 적용 확인. 과거 Git 이력은 변경하지 않음.
 - [ ] 기존 Phase 4 구현의 정합성·테스트 재검증 및 완료 체크리스트 정리는 후속 승인 대상으로 유지.
-- [ ] 커밋 후보: .gitignore, PROJECT_PLAN.md, Server/static/dashboard.js 및 seed_dummy.py 추적 해제. 최종 diff 검토 후 명시적 커밋 승인 필요. push는 수행하지 않음.
+- [ ] 커밋 후보: .gitignore, PROJECT_PLAN.md, server/Server/static/dashboard.js 및 seed_dummy.py 추적 해제. 최종 diff 검토 후 명시적 커밋 승인 필요. push는 수행하지 않음.
 
 ## 2026-09-28 Phase 4 코어 검증·보완
 

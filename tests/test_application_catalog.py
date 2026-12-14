@@ -1,8 +1,8 @@
 from pathlib import Path
 from zipfile import ZipFile
 import pytest
-from Server.models.application_catalog import load, Application
-from Server.models.deployment_media import DeploymentMedia, REQUIRED
+from server.Server.models.application_catalog import load, Application
+from server.Server.models.deployment_media import DeploymentMedia, REQUIRED
 
 
 def prepare(root,folder,app):
@@ -53,16 +53,16 @@ def test_invalid_catalogue_path_rejected(tmp_path):
 def test_agent_package_includes_registered_extra_module_only(tmp_path):
     import json
     from io import BytesIO
-    from Server.models.agent_package import FILES, build
-    repo=Path(__file__).resolve().parents[1]
+    from server.Server.models.agent_package import FILES, build
+    repo=Path(__file__).resolve().parents[1]/'client'
     for name in FILES:
-        target=tmp_path/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes((repo/name).read_bytes())
-    descriptor=tmp_path/'Config/Applications.json'
+        target=tmp_path/'client'/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes((repo/name).read_bytes())
+    descriptor=tmp_path/'client'/'Config/Applications.json'
     data=json.loads(descriptor.read_text())
     data['applications'].append({'id':'sample','name':'Sample','media_folder':'Sample','source_candidates':['Sample'],'required_files':['setup.exe'],'key_file':None,'modules':['Modules/07_Sample.ps1']})
     descriptor.write_text(json.dumps(data))
-    (tmp_path/'Modules/07_Sample.ps1').write_text('# reviewed module fixture')
-    (tmp_path/'Config/OfficeKey.txt').write_text('private-fixture')
+    (tmp_path/'client'/'Modules/07_Sample.ps1').write_text('# reviewed module fixture')
+    (tmp_path/'client'/'Config/OfficeKey.txt').write_text('private-fixture')
     with ZipFile(BytesIO(build(tmp_path,'https://server.example'))) as z:
         assert 'duct-tape-agent/Modules/07_Sample.ps1' in z.namelist()
         assert 'duct-tape-agent/Config/OfficeKey.txt' not in z.namelist()

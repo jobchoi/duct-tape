@@ -27,28 +27,28 @@ def test_docker_dispatch_is_scoped_and_preserves_exit_codes(tmp_path):
         'build': ['up', '-d', '--build', 'duct-tape'],
     }
     for action, expected in actions.items():
-        result = subprocess.run(['bash', str(ROOT/'manage.sh'), 'docker', action],
+        result = subprocess.run(['bash', str(ROOT/'server/manage.sh'), 'docker', action],
                                 cwd=tmp_path, env=env, capture_output=True, text=True)
         assert result.returncode == 0, result.stderr
         assert '실행 명령:' in result.stdout
         assert json.loads(result.stdout.splitlines()[-1]) == ['compose', '-f', str(compose), *expected]
     env['FAKE_EXIT'] = '17'
-    result = subprocess.run(['bash', str(ROOT/'manage.sh'), 'docker', 'start'],
+    result = subprocess.run(['bash', str(ROOT/'server/manage.sh'), 'docker', 'start'],
                             env=env, capture_output=True)
     assert result.returncode == 17
     curl = tmp_path / 'curl'
     curl.write_text('#!/usr/bin/env python3\nimport json,sys\nprint(json.dumps(sys.argv[1:]))\n')
     curl.chmod(0o755)
-    result = subprocess.run(['bash', str(ROOT/'manage.sh'), 'docker', 'check'],
+    result = subprocess.run(['bash', str(ROOT/'server/manage.sh'), 'docker', 'check'],
                             env=env, capture_output=True, text=True)
     assert result.returncode == 0
     assert json.loads(result.stdout.splitlines()[-1]) == [
         '--fail', '--silent', '--show-error', '--max-time', '10',
         'http://127.0.0.1:8000/api/config']
-    result = subprocess.run(['bash', str(ROOT/'manage.sh'), 'docker', 'delete'],
+    result = subprocess.run(['bash', str(ROOT/'server/manage.sh'), 'docker', 'delete'],
                             env=env, capture_output=True)
     assert result.returncode == 2
     compose.unlink()
-    result = subprocess.run(['bash', str(ROOT/'manage.sh'), 'docker', 'start'],
+    result = subprocess.run(['bash', str(ROOT/'server/manage.sh'), 'docker', 'start'],
                             env=env, capture_output=True)
     assert result.returncode == 1

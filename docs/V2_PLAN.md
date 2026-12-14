@@ -46,7 +46,7 @@ Get Help 명령줄 도구도 실행 중 Office나 복수 버전 등의 조건에
 
 ## 실패와 복구
 
-manage.sh 로그는 서버 로그이므로 Windows 설치기의 상세 원인을 보여주지 못할 수 있다. VC++ 1638과 완료 후 종료 코드 오판 대응은 [한컴 복구 문서](HANCOM_RUNTIME_RECOVERY.md)에 기록했다. 실제 설치/인증 검증과 다른 실패의 진단 체계는 여전히 필요하다.
+server/manage.sh 로그는 서버 로그이므로 Windows 설치기의 상세 원인을 보여주지 못할 수 있다. VC++ 1638과 완료 후 종료 코드 오판 대응은 [한컴 복구 문서](HANCOM_RUNTIME_RECOVERY.md)에 기록했다. 실제 설치/인증 검증과 다른 실패의 진단 체계는 여전히 필요하다.
 현재 에이전트 로그 후보: C:\ProgramData\DuctTapeAgent\logs\<작업ID>.out.log, .err.log, .progress.jsonl. 모듈 Deployment.log는 실행 계정의 TEMP 아래 duct-tape에 저장된다. SYSTEM 계정 TEMP와 대화형 사용자 TEMP가 다를 수 있다.
 
 제안 데이터: 작업/PC/앱 ID, 패키지 버전, 단계, 시도 횟수, 설치기 종료 코드, 마지막 성공 체크포인트, 재부팅 필요, 설치 검증 및 인증 결과. 설치 성공과 라이선스 인증 성공을 분리한다.

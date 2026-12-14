@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from zipfile import ZipFile, ZIP_STORED
-from Server.models.application_catalog import load
+from server.Server.models.application_catalog import load
 
 REQUIRED = tuple(name for app in load() for name in (
     *(app.media_folder+'/'+name for name in app.required_files), *((app.key_file,) if app.key_file else ())))

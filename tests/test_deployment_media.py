@@ -3,8 +3,8 @@ from zipfile import ZipFile
 from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
-from Server.server import create_app
-from Server.models.deployment_media import DeploymentMedia, REQUIRED
+from server.Server.server import create_app
+from server.Server.models.deployment_media import DeploymentMedia, REQUIRED
 
 ADMIN='admin-'+'a'*40
 WRITE='writer-'+'w'*40

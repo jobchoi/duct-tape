@@ -18,7 +18,7 @@ Windows PC (Tailscale + 에이전트)
 
 1. 파이에 64비트 Raspberry Pi OS와 Python 3.11 이상을 준비한다.
 2. 저장소 코드와 Git 제외된 실제 키·설치 원본을 구분해 옮긴다. 실제 키/원본을 GitHub에 올리지 않는다.
-3. 파이에서 가상환경을 새로 만들고 Server/requirements.txt를 설치한다.
+3. 파이에서 가상환경을 새로 만들고 server/Server/requirements.txt를 설치한다.
 4. `.env`의 운영 인증·DB 경로와 배포 원본 루트를 설정한다. 기존 등록을 이전할 때 서버를 중지한 일관된 SQLite 백업과 기존 인증 정보를 함께 관리한다.
 5. FastAPI를 127.0.0.1:8000으로 실행하고 파이에 Tailscale을 설치·연결한다.
 6. `sudo tailscale serve --bg http://127.0.0.1:8000`으로 HTTPS 주소를 만든다.
@@ -51,4 +51,4 @@ Pages는 공개 사용 설명서나 소개 페이지에 사용할 수 있다. �
 이 문서는 운영 계획이다. 실제 파이에 배포하거나 ARM64 설치·성능을 검증한 상태는 아니다.
 # Pi 5 Docker 배포 추가 안내
 
-2026-10-15: 현재 Nginx/File Browser와 병행하는 컨테이너 배포는 [PI_DOCKER.md](PI_DOCKER.md)를 따른다. 최신 Compose 예제와 Dockerfile을 추가했다.
+2026-10-15: 현재 Nginx/File Browser와 병행하는 컨테이너 배포는 [PI_DOCKER.md](PI_DOCKER.md)를 따른다. 최신 Compose 예제와 server/Dockerfile을 추가했다.
