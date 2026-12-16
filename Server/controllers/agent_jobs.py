@@ -7,6 +7,7 @@ from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.security import HTTPBearer
 from starlette.background import BackgroundTask
 from Server.models.agent_jobs import Enrollment, JobRequest, AdminJobRequest, JobUpdate, AdminLogin, JoinRequest, AgentHeartbeat
+from Server.controllers.history import history_router
 from Server.models.admin_sessions import COOKIE, HEADER
 from Server.models.job_progress import ProgressBatch
 from Server.models.agent_package import build as build_agent_package
@@ -33,6 +34,8 @@ def router(store, admin_token, sessions, policy, root, media):
             return
         if not secrets.compare_digest(token(credentials).encode(), admin_token.encode()):
             raise HTTPException(401, 'Unauthorized')
+
+    routes.include_router(history_router(store.connect, admin))
 
     def device(role, credentials, request):
         if policy.development and request.headers.get('X-Duct-Device-ID'):
