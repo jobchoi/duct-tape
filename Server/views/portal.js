@@ -19,7 +19,7 @@ const portal = (() => {
       const error = new Error(response.status===409 && typeof detail==='string' ? detail : response.status===401 ? (admin ? (path==='/api/admin/session' && body ? '관리자 인증 키가 올바르지 않습니다.' : '관리자 로그인이 필요합니다.') : '바탕화면 바로가기로 다시 접속하세요.') : response.status===403 ? '관리자의 PC 연결 승인을 기다려 주세요.' : response.status===409 ? '연결 또는 진행 중인 셋업 상태를 먼저 확인하세요.' : '서버 요청에 실패했습니다. 연결 상태를 확인하세요.');
       error.status=response.status; throw error;
     }
-    return response.json();
+    return path.startsWith('/api/admin/history/csv?') ? response.blob() : response.json();
   }
   let progressJob = '', progressAfter = -1, progressEvents = [], progressTimer = null, progressClock = null, progressState = null, legacyProgress = null;
   const eventStatus = {started:'시작',progress:'진행',completed:'완료',failed:'실패'};
@@ -125,7 +125,68 @@ const portal = (() => {
   }
   // Logged in: show only logout. Logged out: show only the key input and login button.
   function authView(on) { if (!admin) return; el('access-fields').hidden=on; el('disconnect').hidden=!on; if (!on) el('auth-status').textContent='관리자 로그인이 필요합니다.'; }
+  let historyRequest = 0, historyTimer;
+  const koreaTime = value => new Date(Date.parse(value)+9*3600000).toISOString().slice(0,19).replace('T',' ');
+  async function loadHistory() {
+    clearTimeout(historyTimer);
+    const request=++historyRequest, current=version;
+    const serial=el('history-serial').value.trim(), date=el('history-date').value;
+    const rows=el('history-rows'), message=el('history-message');
+    rows.replaceChildren();
+    message.textContent='조회 중…';
+    try {
+      const result=await api('/api/admin/history'+(serial ? '/serial?serial='+encodeURIComponent(serial) : '?date='+date));
+      if (request!==historyRequest || current!==version) return;
+      const items=serial ? result.reports : result.devices;
+      message.textContent=serial ? '전체 기간 · 보고 '+items.length+'건 (수신 순)' : date+' · '+items.length+'대';
+      for (const item of items) {
+        const tr=document.createElement('tr');
+        const values=[item.serial,item.hostname,item.model,serial ? item.device_id : item.device_ids.join(', '),
+          koreaTime(item.first_seen || item.received_at), koreaTime(item.last_seen || item.received_at),
+          item.last_stage || item.stage,item.last_status || item.status,item.last_error_code || item.error_code,item.report_count || 1];
+        for (const value of values) {
+          const cell=document.createElement('td');
+          cell.textContent=value ?? '—';
+          tr.append(cell);
+        }
+        rows.append(tr);
+      }
+    } catch (error) {
+      if (request===historyRequest && current===version) message.textContent=error.status===422 ? '날짜 또는 유효한 시리얼을 확인하세요.' : error.message;
+    }
+  }
+  if (admin && el('history-form')) {
+    const date=el('history-date'), serial=el('history-serial');
+    date.value=koreaTime(new Date()).slice(0,10);
+    el('history-form').addEventListener('submit',event=>{event.preventDefault();loadHistory();});
+    date.addEventListener('change',()=>{serial.value='';loadHistory();});
+    serial.addEventListener('input',()=>{
+      historyRequest++;
+      clearTimeout(historyTimer);
+      historyTimer=setTimeout(loadHistory,350);
+    });
+    el('history-csv').addEventListener('click',async ()=>{
+      const current=version, day=date.value;
+      if (!date.reportValidity()) return;
+      try {
+        const blob=await api('/api/admin/history/csv?date='+day);
+        if (current!==version) return;
+        const link=document.createElement('a');
+        link.href=URL.createObjectURL(blob);
+        link.download='device-history-'+day+'.csv';
+        link.click();
+        setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+      } catch (error) {
+        if (current===version) el('history-message').textContent=error.message;
+      }
+    });
+  }
   function disconnect() {
+    clearTimeout(historyTimer);
+    if (admin && el('history-form')) {
+      el('history-rows').replaceChildren();
+      el('history-serial').value='';
+    }
     version++;clearProgress();clearTimeout(timer);token='';authenticated=false;selected='';agents=[];jobs=[];clientApproved=false;deviceId='';el('start').disabled=true;
     if (admin) { authView(false);el('access-token').value='';el('devices').replaceChildren();el('summary').textContent='';el('unmanaged').textContent='';el('empty').hidden=false;el('admin-content').hidden=true;el('legacy-reports').hidden=true;updateSelection(); }
     el('result').textContent='';el('notice').textContent=admin ? '관리자 로그인 후 PC 연결 상태를 확인할 수 있습니다.' : '처음이면 실행 도구를 다운로드해 설치하세요. 설치 후 바탕화면 바로가기가 생성됩니다.';
@@ -138,6 +199,7 @@ const portal = (() => {
         const [devices,work,reports,readiness]=await Promise.all([api('/api/admin/agents'),api('/api/admin/jobs'),api('/api/devices'),api('/api/admin/deploy-readiness')]);
         el('deploy-readiness').textContent=`배포 가능 여부: ${readiness.ready ? '가능' : '대기 필요 · '+readiness.reasons.join(' / ')} · 최근 ${readiness.minutes}분 활동 PC ${readiness.active_agents}대`;
         if (current!==version) return;
+        if (el('admin-content').hidden && el('history-form')) loadHistory();
         el('admin-content').hidden=false;authView(true);el('auth-status').textContent=mode==='development' ? '로컬 테스트 모드 · 인증 키 없이 연결됨' : '관리자 로그인 완료';agents=devices.agents;jobs=work.jobs;renderAdmin(reports.devices,current);el('notice').textContent='서버에 연결됨 · 5초마다 갱신';
 
       } else {

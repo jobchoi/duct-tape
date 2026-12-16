@@ -32,6 +32,11 @@ def browser(role='admin', session=True, key='', mode='secure'):
     function setTimeout(fn){nextPoll=fn;return 1;} function clearTimeout(){} function setInterval(){return 1;} function clearInterval(){} function confirm(){return allowed;}
     async function fetch(path,options){
       calls.push({path,...options});
+      if(path.startsWith('/api/admin/history')) {
+        const time='2026-01-01T15:00:00Z';
+        const row={serial:'A/B',hostname:'<b>PC</b>',device_id:'id',received_at:time};
+        return {ok:true,json:async()=>({devices:[{...row,device_ids:['id','id2'],first_seen:time,last_seen:time}],reports:[row]})};
+      }
       if(path.includes('/progress?')) return {ok:true,json:async()=>progressData};
       if(path==='/api/admin/deploy-readiness') return {ok:true,json:async()=>({ready:true,reasons:[],minutes:2,active_agents:1})};
       if(path==='/api/config') return {ok:true,json:async()=>({auth_mode:MODE,package_version:'a'.repeat(64),package_generated_at:'2026-11-23T00:00:00Z',media:{ready:serverMedia,missing:serverMedia?[]:['Hancom/Install/Hwp130.msi','Hancom/Install/VC_redist.x86.exe']}})};
@@ -45,6 +50,11 @@ def browser(role='admin', session=True, key='', mode='secure'):
       return {ok:mode==='ok',status:mode==='unauthorized'?401:409,json:async()=>data};
     }
     '''.replace('ROLE',json.dumps(role)).replace('SESSION',json.dumps(session)).replace('KEY',json.dumps(key)).replace('MODE',json.dumps(mode)))
+    if role == 'admin':
+        ctx.eval('''
+        for (const id of ['form','date','serial','csv','rows','message']) elements['history-'+id]=new Element();
+        elements['admin-content'].hidden=true;
+        ''')
     ctx.eval(SOURCE.read_text())
     settle(ctx)
     return ctx
@@ -241,3 +251,14 @@ def test_package_versions_are_short_with_full_value_in_title():
     assert '버전: aaaaaaaaaaaa' in admin.eval('elements.devices.children[0].children[3].textContent')
     assert admin.eval('elements.devices.children[0].children[3].title').endswith('a'*64)
     assert '2026-11-23 09:00' in ctx.eval("elements['package-info'].textContent")
+
+
+def test_admin_history_date_and_serial():
+    ctx = browser()
+    assert ctx.eval("elements['history-rows'].children[0].children[3].textContent") == 'id, id2'
+    assert ctx.eval("elements['history-rows'].children[0].children[4].textContent") == '2026-01-02 00:00:00'
+    ctx.eval("elements['history-serial'].value='A/B';elements['history-serial'].listeners.input();nextPoll()")
+    settle(ctx)
+    assert ctx.eval("calls[calls.length-1].path") == '/api/admin/history/serial?serial=A%2FB'
+    assert ctx.eval("elements['history-rows'].children[0].children[1].textContent") == '<b>PC</b>'
+    assert ctx.eval("elements['history-rows'].children[0].children[3].textContent") == 'id'

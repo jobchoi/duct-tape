@@ -40,6 +40,12 @@ def initialize(database):
             if columns and 'school_code' not in columns:
                 db.execute("INSERT INTO devices SELECT '', device_id, report_id, observed_at, received_at, payload FROM devices_phase3")
                 db.execute('DROP TABLE devices_phase3')
+            db.execute('''CREATE TABLE IF NOT EXISTS device_report_history (
+                device_id TEXT NOT NULL, report_id TEXT NOT NULL UNIQUE,
+                serial TEXT, hostname TEXT, model TEXT, mac TEXT, stage TEXT,
+                status TEXT, error_code TEXT, observed_at TEXT, received_at TEXT NOT NULL)''')
+            db.execute('CREATE INDEX IF NOT EXISTS history_received ON device_report_history(received_at)')
+            db.execute('CREATE INDEX IF NOT EXISTS history_serial ON device_report_history(serial COLLATE NOCASE, received_at)')
             db.execute('''CREATE TABLE IF NOT EXISTS outbox (
                 school_code TEXT NOT NULL, report_id TEXT NOT NULL, payload TEXT NOT NULL,
                 state TEXT NOT NULL DEFAULT 'pending', attempts INTEGER NOT NULL DEFAULT 0,
