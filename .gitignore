@@ -65,3 +65,4 @@ __pycache__/
 
 # Reviewed application metadata contains paths only, never product keys
 !/Config/Applications.json
+!/Config/Options.json

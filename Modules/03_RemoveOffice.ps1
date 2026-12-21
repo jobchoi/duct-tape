@@ -1,5 +1,6 @@
 ﻿param([Parameter(Mandatory=$true)][string]$StateFile)
 . (Join-Path (Split-Path -Path $PSScriptRoot -Parent) 'Scripts/Common.ps1')
+. (Join-Path $DeployRoot 'Scripts/OfficeConfiguration.ps1')
 try {
     Send-DeploymentEvent -StateFile $StateFile -Stage '03' -Status running
     $state = Read-DeploymentState $StateFile
@@ -26,8 +27,15 @@ try {
         }
         # Click-to-Run registers MSI helper components (Licensing/Extensibility/Localization).
         # They belong to C2R and are removed with it, so they are not a standalone MSI Office.
-        if (@($entries | Where-Object { $_.WindowsInstaller -eq 1 -and $_.DisplayName -notmatch '(?i)Click-to-Run' }).Count -gt 0) {
-            throw 'OFFICE_MSI_REMOVAL_REQUIRED'
+        $msi = @($entries | Where-Object { $_.WindowsInstaller -eq 1 -and $_.DisplayName -notmatch '(?i)Click-to-Run' })
+        if ($msi.Count -gt 0) {
+            if (-not (Get-OfficeRemoveMsiOption -Root $DeployRoot)) { throw 'OFFICE_MSI_REMOVAL_REQUIRED' }
+            Write-DeploymentLog ('03: 예전(MSI) Office 발견, 04 설치 단계에서 RemoveMSI로 제거: ' + (($msi | ForEach-Object { $_.DisplayName }) -join ', '))
+            if (-not $hasConfiguration -and $null -eq $service) {
+                # Click-to-Run이 없으면 03에서 지울 것은 없다. MSI 제거는 ODT 설치 구성의 RemoveMSI가 맡는다.
+                Send-DeploymentEvent -StateFile $StateFile -Stage '03' -Status completed
+                exit 0
+            }
         }
         if ($null -eq $service) { throw 'OFFICE_C2R_SERVICE_MISSING' }
         if ($service.Status -ne 'Running') { throw 'OFFICE_C2R_SERVICE_NOT_RUNNING' }

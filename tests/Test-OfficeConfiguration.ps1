@@ -25,6 +25,17 @@ try {
     }
     if ($code -ne 3010 -or (Test-Path $script:RuntimePath)) {throw 'Result or cleanup mismatch'}
     if ((Get-Content $template -Raw).Trim() -ne $original) {throw 'Original template mutated'}
+    $null=Invoke-WithOfficeConfiguration -TemplatePath $template -KeyPath $keyPath -Install {param($path);[xml]$r=Get-Content $path -Raw;if ($null -ne $r.SelectSingleNode('/Configuration/RemoveMSI')) {throw 'RemoveMSI added without option'}}
+    $null=Invoke-WithOfficeConfiguration -TemplatePath $template -KeyPath $keyPath -RemoveMsi -Install {param($path);[xml]$r=Get-Content $path -Raw;if (@($r.SelectNodes('/Configuration/RemoveMSI')).Count -ne 1) {throw 'RemoveMSI missing'}}
+    if ((Get-Content $template -Raw).Trim() -ne $original) {throw 'Original template mutated by RemoveMsi'}
+    $opt=Join-Path $temp 'opt'; New-Item -ItemType Directory (Join-Path $opt 'Config') | Out-Null
+    if (Get-OfficeRemoveMsiOption -Root $opt) {throw 'Missing options must mean off'}
+    Set-Content (Join-Path $opt 'Config/Options.json') '{"office":{"remove_msi":true}}'
+    if (-not (Get-OfficeRemoveMsiOption -Root $opt)) {throw 'Option on not read'}
+    Set-Content (Join-Path $opt 'Config/Options.json') '{"office":{"remove_msi":"yes"}}'
+    if (Get-OfficeRemoveMsiOption -Root $opt) {throw 'Only literal true enables'}
+    Set-Content (Join-Path $opt 'Config/Options.json') '{bad'
+    Assert-Code {Get-OfficeRemoveMsiOption -Root $opt} 'OPTIONS_INVALID'
     Assert-Code {Invoke-WithOfficeConfiguration -TemplatePath $template -KeyPath $keyPath -Install {param($path);$script:RuntimePath=$path;throw 'INSTALL_PROCESS_FAILED'}} 'INSTALL_PROCESS_FAILED'
     if (Test-Path $script:RuntimePath) {throw 'Failure left key-bearing XML'}
     foreach ($invalid in @('short','XXXXX-XXXXX-XXXXX-XXXXX-XXXXX',($key+"`n"+$key),'ABCDE;FGHIJ')) {

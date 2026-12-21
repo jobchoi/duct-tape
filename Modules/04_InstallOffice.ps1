@@ -19,7 +19,9 @@ try {
         Write-Host ''
         Write-Progress -Activity 'Office LTSC 2024 설치 중' -Status '백그라운드 설치 중입니다. 기다려주세요.'
         try {
-            $code = Invoke-WithOfficeConfiguration -TemplatePath $xml -KeyPath (Join-Path $ConfigDir 'OfficeKey.txt') -Install {
+            $removeMsi = Get-OfficeRemoveMsiOption -Root $DeployRoot
+            if ($removeMsi) { Write-DeploymentLog '04: 옵션 remove_msi 켜짐, 설치하면서 예전(MSI) Office를 함께 제거' }
+            $code = Invoke-WithOfficeConfiguration -TemplatePath $xml -KeyPath (Join-Path $ConfigDir 'OfficeKey.txt') -RemoveMsi:$removeMsi -Install {
                 param($runtimeXml)
                 Invoke-DeploymentProcess $setup "/configure `"$runtimeXml`""
             }
